@@ -25,3 +25,23 @@ A 5-station digital bunker control panel built for the **G11 SCB** Escape Room, 
    ```
    inside `d:\server\g11scb-bunker`.
 2. Vercel will automatically detect `index.html` and `vercel.json` and deploy instantly with zero build configuration required.
+
+## 5-Device Multi-Camera Background CCTV System
+Stream up to **5 station devices (`CAM-01` – `CAM-05`) simultaneously to 1 monitoring device at once**, while players play the station challenges on those devices in the foreground (or while tabs run in the background).
+
+### Running the Server in the Background
+```bash
+npm run start:bg   # Start detached background server (logs to g11scb-server.log)
+npm run status:bg  # Check background server PID & health
+npm run logs:bg    # Tail recent background server logs
+npm run stop:bg    # Stop background server
+```
+For LAN tablets/phones, browsers require HTTPS for camera (`getUserMedia`) access. Place `certs/key.pem` and `certs/cert.pem` (or pass `--https` / deploy to Vercel / Cloudflare Tunnel) to serve over HTTPS.
+
+### Device Setup
+- **5 Station Devices (Background Camera + Station Game):**
+  Open `/#station-1&cctv=1` through `/#station-5&cctv=1` (or enable **Start Background CCTV Uplink** inside **Crew Backend → Tab 4: CCTV Surveillance**). The camera streams in the background via WebRTC + Web Worker + Wake Lock + silent keep-alive without interrupting gameplay.
+- **Dedicated Covert Camera Node (Low-Power / Black-Screen Saver):**
+  Open `/#cam-1` through `/#cam-5` on a spare phone/tablet to run a dedicated background camera node with a black-screen battery saver.
+- **1 Monitoring Device (5-Feed Live Wall):**
+  Open `/#cctv` (or open **Crew Backend → Tab 4: CCTV Surveillance → Full-Screen CCTV Wall**) and authenticate with the operator passcode to view all 5 camera feeds live at once.

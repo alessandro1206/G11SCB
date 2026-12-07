@@ -1,7 +1,9 @@
 const http = require('http');
+const https = require('https');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const { handleCctvRequest, buildChannelsSnapshot, broadcastToAllViewers } = require('./cctv-server');
 
 // Explicit static file references so Vercel's @vercel/nft bundles all frontend assets
 const STATIC_FILES = {
@@ -19,6 +21,10 @@ const STATIC_FILES = {
   },
   '/bunker.js': {
     file: path.join(__dirname, 'bunker.js'),
+    type: 'application/javascript; charset=utf-8'
+  },
+  '/cctv.js': {
+    file: path.join(__dirname, 'cctv.js'),
     type: 'application/javascript; charset=utf-8'
   }
 };
@@ -345,19 +351,30 @@ function buildPublicPlayerState(data) {
   };
 }
 
-function readJsonBody(req) {
+function readJsonBody(req, maxBytes = 512 * 1024) {
   return new Promise((resolve) => {
-    let body = '';
+    const chunks = [];
+    let total = 0;
+    let oversized = false;
     req.on('data', (chunk) => {
-      body += chunk.toString();
+      if (oversized) return;
+      total += chunk.length;
+      if (total > maxBytes) {
+        oversized = true;
+        return;
+      }
+      chunks.push(chunk);
     });
     req.on('end', () => {
+      if (oversized) return resolve({});
       try {
+        const body = Buffer.concat(chunks).toString('utf-8');
         resolve(body ? JSON.parse(body) : {});
       } catch (e) {
         resolve({});
       }
     });
+    req.on('error', () => resolve({}));
   });
 }
 
@@ -396,6 +413,7 @@ async function requestHandler(req, res) {
       if (body.resetDefaults) {
         const fresh = JSON.parse(JSON.stringify(DEFAULT_BACKEND_DATA));
         saveBackendData(fresh);
+        broadcastToAllViewers('cam-status', { channels: buildChannelsSnapshot(fresh) });
         return sendJson(res, 200, buildFullAdminState(fresh));
       }
 
@@ -434,6 +452,7 @@ async function requestHandler(req, res) {
       }
 
       saveBackendData(current);
+      broadcastToAllViewers('cam-status', { channels: buildChannelsSnapshot(current) });
       return sendJson(res, 200, buildFullAdminState(current));
     }
 
@@ -475,6 +494,7 @@ async function requestHandler(req, res) {
         current.stations[stId].stats.solves += 1;
       }
       saveBackendData(current);
+      broadcastToAllViewers('cam-status', { channels: buildChannelsSnapshot(current) });
 
       return sendJson(res, 200, {
         success,
@@ -484,6 +504,21 @@ async function requestHandler(req, res) {
         victorySubtitle: targetStation.victorySubtitle,
         verifiedSlots: success ? targetStation.sequenceSlots : undefined
       });
+    }
+
+    // 4. MULTI-DEVICE CCTV SURVEILLANCE SIGNALING & STREAMING RELAY
+    if (safeUrl.startsWith('/api/cctv/')) {
+      return await handleCctvRequest(req, res, {
+        safeUrl,
+        readJsonBody,
+        sendJson,
+        isAuthorizedPasscode,
+        loadBackendData
+      });
+    }
+
+    if (safeUrl.startsWith('/api/')) {
+      return sendJson(res, 404, { error: 'Unknown API endpoint' });
     }
 
     const entry = STATIC_FILES[safeUrl] || STATIC_FILES['/'];
@@ -499,12 +534,54 @@ async function requestHandler(req, res) {
   }
 }
 
+function getLanAddresses() {
+  const nets = os.networkInterfaces();
+  const addresses = [];
+  Object.values(nets).forEach((list) => {
+    (list || []).forEach((iface) => {
+      if (iface.family === 'IPv4' && !iface.internal) {
+        addresses.push(iface.address);
+      }
+    });
+  });
+  return addresses;
+}
+
+function resolveHttpsOptions() {
+  const args = process.argv.slice(2);
+  const wantHttps = args.includes('--https') || process.env.HTTPS === 'true' || process.env.HTTPS === '1';
+  const keyPath = process.env.SSL_KEY_PATH || path.join(__dirname, 'certs', 'key.pem');
+  const certPath = process.env.SSL_CERT_PATH || path.join(__dirname, 'certs', 'cert.pem');
+
+  if ((wantHttps || (fs.existsSync(keyPath) && fs.existsSync(certPath))) && fs.existsSync(keyPath) && fs.existsSync(certPath)) {
+    return {
+      key: fs.readFileSync(keyPath),
+      cert: fs.readFileSync(certPath)
+    };
+  }
+  return null;
+}
+
 module.exports = requestHandler;
 
 if (require.main === module) {
-  const PORT = process.env.PORT || 3000;
-  const server = http.createServer(requestHandler);
-  server.listen(PORT, () => {
-    console.log(`G11 SCB Bunker Control Panel & Protected Backend running at http://localhost:${PORT}`);
-  });
+  const args = process.argv.slice(2);
+  if (args.includes('--background') || args.includes('--bg')) {
+    const { startBackground } = require('./bg-runner');
+    startBackground(args.filter((a) => a !== '--background' && a !== '--bg'));
+  } else {
+    const PORT = process.env.PORT || 3000;
+    const HOST = process.env.HOST || '0.0.0.0';
+    const httpsOpts = resolveHttpsOptions();
+    const proto = httpsOpts ? 'https' : 'http';
+    const server = httpsOpts ? https.createServer(httpsOpts, requestHandler) : http.createServer(requestHandler);
+
+    server.listen(PORT, HOST, () => {
+      console.log(`G11 SCB Bunker Control Panel & 5-Feed CCTV Server running at ${proto}://localhost:${PORT}`);
+      const lanIps = getLanAddresses();
+      lanIps.forEach((ip) => {
+        console.log(`  LAN Access: ${proto}://${ip}:${PORT}  (CCTV Monitor: ${proto}://${ip}:${PORT}/#cctv)`);
+      });
+    });
+  }
 }

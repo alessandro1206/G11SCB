@@ -4,6 +4,10 @@
   "private": true,
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "start:bg": "node bg-runner.js start",
+    "stop:bg": "node bg-runner.js stop",
+    "status:bg": "node bg-runner.js status",
+    "logs:bg": "node bg-runner.js logs"
   }
 }

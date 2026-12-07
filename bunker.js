@@ -162,13 +162,13 @@ function getCurrentStationConfig() {
 }
 
 function detectInitialDeviceStation() {
-  const hashMatch = window.location.hash.match(/station-(\d)/i);
+  const hashMatch = window.location.hash.match(/(?:station-|cam-)(\d)/i);
   if (hashMatch) {
     const n = parseInt(hashMatch[1], 10);
     if (n >= 1 && n <= 5) return n;
   }
   const params = new URLSearchParams(window.location.search);
-  const qSt = parseInt(params.get('station'), 10);
+  const qSt = parseInt(params.get('station') || params.get('cam'), 10);
   if (qSt >= 1 && qSt <= 5) return qSt;
 
   try {
@@ -246,6 +246,9 @@ function assignDeviceToStation(stationNum) {
   updateLandingPageLabels();
   applyStationToUI();
   renderConsole();
+  if (window.G11CCTV && typeof window.G11CCTV.onStationChange === 'function') {
+    window.G11CCTV.onStationChange(stId, !!(state.solvedStations && state.solvedStations[stId]));
+  }
 }
 
 // ============================================================================
@@ -790,6 +793,9 @@ async function testCircuitBreaker() {
           state.unlocked = true;
           updateLandingPageLabels();
           renderConsole();
+          if (window.G11CCTV && typeof window.G11CCTV.onStationSolved === 'function') {
+            window.G11CCTV.onStationSolved(3, true);
+          }
         }, 1600);
       } else {
         c.energized = false;
@@ -867,6 +873,13 @@ async function authenticateOperator(passcode) {
       document.getElementById('backendAuthModal').classList.add('hidden');
       populateBackendPortalForStation(state.stationId, adminData.stations[state.stationId]);
       document.getElementById('backendModal').classList.remove('hidden');
+      if (window.G11CCTV && typeof window.G11CCTV.onOperatorAuthenticated === 'function') {
+        window.G11CCTV.onOperatorAuthenticated(passcode);
+        if (window.G11CCTV.initialIntent && window.G11CCTV.initialIntent.openMonitor) {
+          window.G11CCTV.openMonitorTab();
+          window.G11CCTV.openCctvWall();
+        }
+      }
     } else {
       playAlarmBuzzer();
       errEl.textContent = '❌ ACCESS DENIED: INVALID OPERATOR PASSCODE';
@@ -1111,6 +1124,9 @@ async function verifyOverrideSequence() {
     updateLandingPageLabels();
     appendCrtLog('AUTH', `SEQUENCE VERIFIED. ACCESS GRANTED!`, true);
     renderConsole();
+    if (window.G11CCTV && typeof window.G11CCTV.onStationSolved === 'function') {
+      window.G11CCTV.onStationSolved(state.stationId, true);
+    }
   } else {
     playAlarmBuzzer();
     const enteredFormatted = state.slots.join('-');
@@ -1143,6 +1159,9 @@ function resetAirlockSystem(returnToLanding = true) {
   }
 
   renderConsole();
+  if (window.G11CCTV && typeof window.G11CCTV.onStationSolved === 'function') {
+    window.G11CCTV.onStationSolved(state.stationId, false);
+  }
   if (returnToLanding) {
     showLandingScreen();
   }
@@ -1161,6 +1180,9 @@ document.addEventListener('DOMContentLoaded', () => {
   state.stationId = detectInitialDeviceStation();
   showLandingScreen();
   fetchPublicConfig();
+  if (window.G11CCTV && typeof window.G11CCTV.onStationChange === 'function') {
+    window.G11CCTV.onStationChange(state.stationId, !!(state.solvedStations && state.solvedStations[state.stationId]));
+  }
 
   // Landing Page -> 5 Challenge Boxes Click Listeners
   document.querySelectorAll('.challenge-box[data-launch-station]').forEach((box) => {
@@ -1225,6 +1247,9 @@ document.addEventListener('DOMContentLoaded', () => {
     operatorPasscodeSession = null;
     adminData = null;
     document.getElementById('backendModal').classList.add('hidden');
+    if (window.G11CCTV && typeof window.G11CCTV.onOperatorLogout === 'function') {
+      window.G11CCTV.onOperatorLogout();
+    }
   });
 
   // Device Station Selector Pills inside Authenticated Backend Modal
@@ -1464,7 +1489,15 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    if (['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+
+    const cctvWall = document.getElementById('cctvWallOverlay');
+    if (cctvWall && !cctvWall.classList.contains('hidden')) {
+      if (e.key === 'Escape') {
+        document.getElementById('cctvWallCloseBtn')?.click();
+      }
+      return;
+    }
 
     if (state.unlocked) {
       if (e.key === 'Escape') {
@@ -1523,8 +1556,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // If URL ends with #admin or #backend, prompt for Operator Passcode first
-  if (['#backend', '#admin'].includes(window.location.hash)) {
+  // If URL ends with #admin, #backend, #cctv, or #monitor, prompt for Operator Passcode first
+  if (['#backend', '#admin', '#cctv', '#monitor'].includes(window.location.hash.toLowerCase())) {
     openBackendAuthPrompt();
   }
 });

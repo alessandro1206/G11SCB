@@ -224,10 +224,13 @@
 
       <div class="landing-footer">
         <span>G11-SCB UNDERGROUND CONTAINMENT DIVISION // HARDWARE REV 4.8</span>
-        <!-- Passcode-Protected Backend Trigger -->
-        <button class="stealth-crew-lock" id="stealthCrewBtn" type="button" title="Restricted Crew Terminal">
-          🔒 CREW BACKEND (AUTH REQUIRED)
-        </button>
+        <div class="landing-footer-actions">
+          <span class="cctv-stealth-indicator hidden" id="landingCctvIndicator" title="Background CCTV Uplink Active">● CCTV BG LIVE</span>
+          <!-- Passcode-Protected Backend Trigger -->
+          <button class="stealth-crew-lock" id="stealthCrewBtn" type="button" title="Restricted Crew Terminal">
+            🔒 CREW BACKEND (AUTH REQUIRED)
+          </button>
+        </div>
       </div>
     </div>
 
@@ -766,6 +769,7 @@
     <!-- Bottom Chassis Footer & Hazard Strip -->
     <footer class="hardware-footer">
       <span id="footerStationId">G11-SCB CONTAINMENT DIVISION // STATION 01 TERMINAL</span>
+      <span class="cctv-stealth-indicator hidden" id="terminalCctvIndicator" title="Background CCTV Uplink Active">● CCTV BG LIVE</span>
       <span>KEYBOARD INPUT ACTIVE [0-9, BACKSPACE, ENTER, ESC]</span>
     </footer>
     <div class="hazard-strip"></div>
@@ -841,6 +845,9 @@
         </button>
         <button class="btab-btn" data-btab="tab-settings" type="button">
           🎛️ 3. CONFIGURE THIS STATION
+        </button>
+        <button class="btab-btn" data-btab="tab-cctv" type="button">
+          📹 4. CCTV SURVEILLANCE (<span id="cctvOnlineCountBadge">0/5</span>)
         </button>
       </div>
 
@@ -996,10 +1003,197 @@
           </div>
         </div>
 
+        <!-- TAB 4: 5-DEVICE MULTI-VIEW CCTV SURVEILLANCE & BACKGROUND CAMERA UPLINK -->
+        <div class="btab-panel" id="tab-cctv">
+          <div class="cctv-command-bar">
+            <div class="cctv-cmd-status">
+              <span class="cctv-live-pill" id="cctvMonitorStatusPill">● 0 / 5 CAMERAS ONLINE</span>
+              <span class="cctv-cmd-sub" id="cctvViewerConnState">RECEIVER: STANDBY</span>
+            </div>
+            <div class="cctv-cmd-actions">
+              <button class="backend-action-btn secondary" id="cctvLayoutToggleBtn" type="button">
+                ⊞ LAYOUT: 5-FEED GRID
+              </button>
+              <button class="backend-action-btn secondary" id="cctvSyncAllBtn" type="button">
+                ↻ SYNC ALL 5 FEEDS
+              </button>
+              <button class="backend-action-btn primary" id="openCctvWallBtn" type="button">
+                ⛶ FULL-SCREEN CCTV WALL
+              </button>
+            </div>
+          </div>
+
+          <!-- Shared Mount Stage for All 5 Simultaneous Live Camera Feeds -->
+          <div id="cctvTabStage">
+            <div class="cctv-grid mode-grid" id="cctvFeedContainer">
+              <!-- Populated dynamically with CAM-01 .. CAM-05 bays -->
+            </div>
+          </div>
+
+          <!-- THIS DEVICE: BACKGROUND CCTV CAMERA UPLINK PANEL -->
+          <div class="settings-card cctv-sender-card">
+            <div class="cctv-sender-header">
+              <div>
+                <h3>📡 THIS DEVICE: BACKGROUND CCTV CAMERA UPLINK</h3>
+                <p class="settings-hint">
+                  Arm any station laptop, tablet, or phone to stream its camera silently in the background while players solve Stations 01–05 (even when tabs are switched or minimized).
+                </p>
+              </div>
+              <span class="security-chip locked" id="cctvSenderChip">OFFLINE</span>
+            </div>
+
+            <div class="cctv-sender-controls-grid">
+              <label>
+                <span>Camera Channel Slot (1–5)</span>
+                <select id="cctvCfgSlot">
+                  <option value="auto">AUTO (Follow Active Station 01–05)</option>
+                  <option value="1">CAM-01 // Station 01 (Airlock Alpha)</option>
+                  <option value="2">CAM-02 // Station 02 (Reactor Core)</option>
+                  <option value="3">CAM-03 // Station 03 (Circuit Lab)</option>
+                  <option value="4">CAM-04 // Station 04 (Cryo-Chamber)</option>
+                  <option value="5">CAM-05 // Station 05 (Exit Door)</option>
+                </select>
+              </label>
+
+              <label>
+                <span>Camera Hardware / Lens</span>
+                <select id="cctvCfgDevice">
+                  <option value="user">Default / Front Camera</option>
+                  <option value="environment">Rear / Back Camera</option>
+                  <option value="test-pattern">Simulated Test Signal (5-Cam Demo)</option>
+                </select>
+              </label>
+
+              <label>
+                <span>Stream Quality (5-Way Optimized)</span>
+                <select id="cctvCfgQuality">
+                  <option value="eco">Eco (320×240 · 15 FPS · Low Bandwidth)</option>
+                  <option value="balanced" selected>Balanced (480×360 · 20 FPS · Recommended)</option>
+                  <option value="hd">HD (1280×720 · 24 FPS · High Bandwidth)</option>
+                </select>
+              </label>
+
+              <label>
+                <span>Background Streaming Engine</span>
+                <select id="cctvCfgTransport">
+                  <option value="auto" selected>Auto (WebRTC P2P + Background Relay)</option>
+                  <option value="webrtc">WebRTC P2P Only</option>
+                  <option value="relay">Background HTTP Relay Only</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="cctv-sender-toggles">
+              <label class="checkbox-row">
+                <input type="checkbox" id="cctvCfgStealth" checked />
+                <span>Stealth Background Mode (Hide camera UI during player gameplay)</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="cctvCfgAudio" />
+                <span>Stream Microphone Audio</span>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="cctvCfgWakeLock" checked />
+                <span>Keep Screen Awake &amp; Background Worker Keep-Alive</span>
+              </label>
+            </div>
+
+            <div class="cctv-sender-actions">
+              <button class="backend-action-btn emerald" id="cctvStartSenderBtn" type="button">
+                📡 START BACKGROUND CCTV UPLINK
+              </button>
+              <button class="backend-action-btn danger hidden" id="cctvStopSenderBtn" type="button">
+                ⏹ STOP CAMERA UPLINK
+              </button>
+              <button class="backend-action-btn secondary" id="cctvOpenCamNodeBtn" type="button">
+                🖤 DEDICATED COVERT CAM-NODE VIEW
+              </button>
+              <span class="cctv-sender-diag" id="cctvSenderDiagText">Status: Idle</span>
+            </div>
+
+            <hr class="settings-divider" />
+            <div class="cctv-quick-links-header">
+              <strong>🔗 1-CLICK MULTI-DEVICE SETUP LINKS (OPEN ON EACH STATION DEVICE)</strong>
+              <span>Station + Background CCTV auto-arms on load; Dedicated Cam Node runs covert black-screen mode.</span>
+            </div>
+            <div class="cctv-links-grid" id="cctvQuickLinksGrid">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
       </div>
     </div>
   </div>
 
+  <!-- ======================================================================= -->
+  <!-- 6. FULL-SCREEN 5-FEED CCTV COMMAND WALL (1 RECEIVER DEVICE MONITOR)     -->
+  <!-- ======================================================================= -->
+  <section class="cctv-wall-overlay hidden" id="cctvWallOverlay">
+    <div class="cctv-wall-topbar">
+      <div class="cctv-wall-brand">
+        <span class="cctv-wall-badge">● G11-SCB // CENTRAL SECURITY MONITOR</span>
+        <h2>5-STATION LIVE CCTV COMMAND WALL</h2>
+      </div>
+      <div class="cctv-wall-controls">
+        <span class="cctv-live-pill" id="cctvWallCountPill">0 / 5 LIVE</span>
+        <button class="backend-action-btn secondary" id="cctvWallLayoutBtn" type="button">
+          ⊞ TOGGLE SPOTLIGHT
+        </button>
+        <button class="backend-action-btn secondary" id="cctvWallSyncBtn" type="button">
+          ↻ RESYNC ALL
+        </button>
+        <button class="backend-action-btn primary" id="cctvWallCloseBtn" type="button">
+          ✕ EXIT FULL-SCREEN WALL
+        </button>
+      </div>
+    </div>
+    <div class="cctv-wall-stage" id="cctvWallStage">
+      <!-- #cctvFeedContainer mounts here when Full-Screen Command Wall is open -->
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- 7. DEDICATED COVERT BACKGROUND CAMERA NODE (FOR /#cam-1 .. /#cam-5)     -->
+  <!-- ======================================================================= -->
+  <section class="cam-node-overlay hidden" id="camNodeOverlay">
+    <div class="cam-node-panel" id="camNodePanel">
+      <div class="cam-node-header">
+        <span class="backend-tag" id="camNodeBadge">CAM-01 // DEDICATED BACKGROUND NODE</span>
+        <span class="cctv-live-pill" id="camNodeStatusPill">STANDBY</span>
+      </div>
+      <div class="cam-node-preview-wrap" id="camNodePreviewWrap">
+        <video id="camNodePreviewVideo" autoplay muted playsinline></video>
+      </div>
+      <div class="cam-node-meta">
+        <div><span>CHANNEL:</span><strong id="camNodeChannelLabel">CAM-01</strong></div>
+        <div><span>TRANSPORT:</span><strong id="camNodeTransportLabel">AUTO (WEBRTC + RELAY)</strong></div>
+        <div><span>BACKGROUND WORKER:</span><strong id="camNodeWorkerLabel">ACTIVE</strong></div>
+        <div><span>SCREEN WAKE LOCK:</span><strong id="camNodeWakeLabel">REQUESTED</strong></div>
+      </div>
+      <div class="cam-node-actions">
+        <button class="backend-action-btn primary" id="camNodeStartStopBtn" type="button">
+          📡 START STREAMING
+        </button>
+        <button class="backend-action-btn secondary" id="camNodeBlackoutBtn" type="button">
+          🖤 DIM / BLACK SCREEN SAVER
+        </button>
+        <button class="backend-action-btn secondary" id="camNodeSwitchStationBtn" type="button">
+          🎮 SWITCH TO STATION GAME (KEEP STREAM IN BG)
+        </button>
+      </div>
+    </div>
+    <div class="cam-node-blackout hidden" id="camNodeBlackoutLayer" title="Tap anywhere to wake controls (camera stays live)">
+      <span id="camNodeBlackoutLabel">● CAM-01 STREAMING IN BACKGROUND — TAP TO SHOW CONTROLS</span>
+    </div>
+  </section>
+
+  <!-- Offscreen 1px capture host so browsers never pause background video encoding -->
+  <div id="cctvHiddenCaptureHost" aria-hidden="true">
+    <video id="cctvLocalCaptureVideo" autoplay muted playsinline></video>
+  </div>
+
+  <script src="/cctv.js"></script>
   <script src="/bunker.js"></script>
 </body>
 </html>

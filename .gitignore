@@ -2,3 +2,5 @@ node_modules/
 .vercel/
 .DS_Store
 *.log
+.g11scb-server.pid
+certs/
