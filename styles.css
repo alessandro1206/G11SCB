@@ -1486,12 +1486,17 @@ body {
   margin: 0;
 }
 
-/* 5 Rack-Mount Hardware Boxes Grid on Landing Page */
+/* Rack-Mount Hardware Boxes Grid on Landing Page */
 .landing-five-boxes-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 1.2rem;
   margin-bottom: 1.65rem;
+}
+
+.landing-five-boxes-grid.single-box-grid {
+  grid-template-columns: minmax(300px, 520px);
+  justify-content: center;
 }
 
 .challenge-box {

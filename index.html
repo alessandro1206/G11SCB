@@ -15,7 +15,7 @@
   <div class="crt-scanlines" aria-hidden="true"></div>
 
   <!-- ======================================================================= -->
-  <!-- 1. FIRST SCREEN: G11-SCB BUNKER LANDING PAGE WITH 5 CHALLENGE RACKS     -->
+  <!-- 1. FIRST SCREEN: G11-SCB BUNKER LANDING PAGE (STATION 03 ONLY)          -->
   <!-- ======================================================================= -->
   <section class="bunker-landing-screen" id="bunkerLandingPage">
     <div class="hex-bolt bolt-tl" aria-hidden="true"></div>
@@ -50,82 +50,19 @@
             <span class="mg-label">OXYGEN</span>
             <span class="mg-val">20.9%</span>
           </div>
-          <span class="landing-alert-pill">● 05 SECTORS SEALED</span>
+          <span class="landing-alert-pill">● SECTOR 03 SEALED</span>
         </div>
       </div>
 
       <div class="landing-instruction-strip">
         <span class="strip-beacon"></span>
         <p>
-          <strong>OPERATOR DIRECTIVE:</strong> Select the physical station module assigned to this terminal below. Solve the sector override challenge until the blast door unseals (<strong class="text-emerald">FULL GREEN ACCESS GRANTED</strong>).
+          <strong>OPERATOR DIRECTIVE:</strong> Initialize Station 03 below. Complete the materials checklist, construct the simple circuit, and bridge the severed wire until the blast door unseals (<strong class="text-emerald">FULL GREEN ACCESS GRANTED</strong>).
         </p>
       </div>
 
-      <!-- 5 HARDWARE RACK BOXES FOR EACH OF THE 5 GAMES -->
-      <div class="landing-five-boxes-grid" id="landingBoxesGrid">
-
-        <!-- BOX 1: CHALLENGE 01 -->
-        <article class="challenge-box ready-box" data-launch-station="1">
-          <div class="rack-screws-top"><span></span><span>MOD-01 // ALPHA</span><span></span></div>
-          <div class="cbox-top">
-            <span class="cbox-num">STATION 01 // AIRLOCK ALPHA</span>
-            <span class="cbox-status" id="cbox-status-1"><i class="jewel-led amber"></i> LOCKED</span>
-          </div>
-
-          <!-- Recessed Glass Telemetry Preview -->
-          <div class="cbox-vfd-screen">
-            <div class="vfd-glare"></div>
-            <div class="cbox-vfd-top">
-              <span>CIPHER MATRIX</span>
-              <span>6-CH</span>
-            </div>
-            <div class="cbox-icon-row">
-              <span class="cbox-main-icon">☢️</span>
-              <div class="cbox-mini-glyphs">☢️ ⚙️ 🔺 ☣️ ❄️ ☢️</div>
-            </div>
-          </div>
-
-          <h2 class="cbox-title" id="cbox-title-1">SYMBOL SEQUENCE BLAST DOOR</h2>
-          <p class="cbox-desc">
-            Locate the 6 symbol equations hidden around the room, deduce the numerical value of each hazard symbol, and input the 6-digit door override sequence.
-          </p>
-          <button class="cbox-launch-btn" data-launch-station="1" type="button">
-            <span class="btn-led"></span>
-            <span>INITIALIZE STATION 01</span>
-            <span class="btn-arrow">→</span>
-          </button>
-        </article>
-
-        <!-- BOX 2: CHALLENGE 02 -->
-        <article class="challenge-box" data-launch-station="2">
-          <div class="rack-screws-top"><span></span><span>MOD-02 // BETA</span><span></span></div>
-          <div class="cbox-top">
-            <span class="cbox-num">STATION 02 // SECTOR BETA</span>
-            <span class="cbox-status" id="cbox-status-2"><i class="jewel-led amber"></i> LOCKED</span>
-          </div>
-
-          <div class="cbox-vfd-screen">
-            <div class="vfd-glare"></div>
-            <div class="cbox-vfd-top">
-              <span>CORE TELEMETRY</span>
-              <span>TEMP: HIGH</span>
-            </div>
-            <div class="cbox-icon-row">
-              <span class="cbox-main-icon">⚡</span>
-              <div class="cbox-mini-glyphs">⚡ 🌡️ 🔋 ⚡</div>
-            </div>
-          </div>
-
-          <h2 class="cbox-title" id="cbox-title-2">REACTOR CORE OVERRIDE</h2>
-          <p class="cbox-desc">
-            Locate the Sector Beta reactor stabilization clues and input the emergency cooling override code on the tactical keypad terminal.
-          </p>
-          <button class="cbox-launch-btn" data-launch-station="2" type="button">
-            <span class="btn-led"></span>
-            <span>INITIALIZE STATION 02</span>
-            <span class="btn-arrow">→</span>
-          </button>
-        </article>
+      <!-- HARDWARE RACK BOX FOR STATION 03 -->
+      <div class="landing-five-boxes-grid single-box-grid" id="landingBoxesGrid">
 
         <!-- BOX 3: CHALLENGE 03 -->
         <article class="challenge-box ready-box" data-launch-station="3">
@@ -154,68 +91,6 @@
           <button class="cbox-launch-btn" data-launch-station="3" type="button">
             <span class="btn-led"></span>
             <span>INITIALIZE STATION 03</span>
-            <span class="btn-arrow">→</span>
-          </button>
-        </article>
-
-        <!-- BOX 4: CHALLENGE 04 -->
-        <article class="challenge-box" data-launch-station="4">
-          <div class="rack-screws-top"><span></span><span>MOD-04 // DELTA</span><span></span></div>
-          <div class="cbox-top">
-            <span class="cbox-num">STATION 04 // SECTOR DELTA</span>
-            <span class="cbox-status" id="cbox-status-4"><i class="jewel-led amber"></i> LOCKED</span>
-          </div>
-
-          <div class="cbox-vfd-screen">
-            <div class="vfd-glare"></div>
-            <div class="cbox-vfd-top">
-              <span>CRYO-CHAMBER</span>
-              <span>-196.0 °C</span>
-            </div>
-            <div class="cbox-icon-row">
-              <span class="cbox-main-icon">❄️</span>
-              <div class="cbox-mini-glyphs">❄️ 🧪 ☣️ ❄️</div>
-            </div>
-          </div>
-
-          <h2 class="cbox-title" id="cbox-title-4">CRYO-CONTAINMENT TERMINAL</h2>
-          <p class="cbox-desc">
-            Inspect the Sector Delta cryo-containment logs and input the thermal stabilization override sequence to unseal the vault.
-          </p>
-          <button class="cbox-launch-btn" data-launch-station="4" type="button">
-            <span class="btn-led"></span>
-            <span>INITIALIZE STATION 04</span>
-            <span class="btn-arrow">→</span>
-          </button>
-        </article>
-
-        <!-- BOX 5: CHALLENGE 05 -->
-        <article class="challenge-box" data-launch-station="5">
-          <div class="rack-screws-top"><span></span><span>MOD-05 // OMEGA</span><span></span></div>
-          <div class="cbox-top">
-            <span class="cbox-num">STATION 05 // SECTOR OMEGA</span>
-            <span class="cbox-status" id="cbox-status-5"><i class="jewel-led amber"></i> LOCKED</span>
-          </div>
-
-          <div class="cbox-vfd-screen">
-            <div class="vfd-glare"></div>
-            <div class="cbox-vfd-top">
-              <span>SURFACE AIRLOCK</span>
-              <span>FINAL EXIT</span>
-            </div>
-            <div class="cbox-icon-row">
-              <span class="cbox-main-icon">🚨</span>
-              <div class="cbox-mini-glyphs">🚨 🔓 ☢️ 🚨</div>
-            </div>
-          </div>
-
-          <h2 class="cbox-title" id="cbox-title-5">MASTER EVACUATION BLAST DOOR</h2>
-          <p class="cbox-desc">
-            Final bunker clearance station. Combine sector clearance data and enter the master evacuation code to open the surface blast doors!
-          </p>
-          <button class="cbox-launch-btn" data-launch-station="5" type="button">
-            <span class="btn-led"></span>
-            <span>INITIALIZE STATION 05</span>
             <span class="btn-arrow">→</span>
           </button>
         </article>
@@ -251,7 +126,7 @@
       <div class="green-status-pill" id="greenStatusPill">AUTHORIZATION VERIFIED // OVERRIDE COMPLETE</div>
       <h1 class="green-giant-title" id="greenVictoryTitle">ACCESS GRANTED</h1>
       <p class="green-subtitle" id="greenVictorySubtitle">
-        BLAST DOOR UNSEALED — PROCEED TO NEXT CHALLENGE STATION
+        EMERGENCY BULB LIT — HIDDEN DOOR UNLOCKED!
       </p>
 
       <div class="green-sequence-verified" id="greenVerifiedRow">
@@ -292,8 +167,8 @@
       <div class="nameplate" id="secretNameplateTrigger" title="G11-SCB Hardware Unit">
         <div class="rivet r-left"></div>
         <div class="nameplate-content">
-          <span class="serial-code" id="stationSerialText">UNIT: G11-SCB // SEC-01 // MK-IV</span>
-          <h1 class="hardware-title" id="stationHeaderTitle">STATION 01: AIRLOCK ALPHA BLAST DOOR</h1>
+          <span class="serial-code" id="stationSerialText">UNIT: G11-SCB // SEC-03 // CIRCUIT-MK-IV</span>
+          <h1 class="hardware-title" id="stationHeaderTitle">STATION 03: EMERGENCY CIRCUIT &amp; CONDUCTOR LAB</h1>
         </div>
         <div class="rivet r-right"></div>
       </div>
@@ -311,7 +186,7 @@
           <span class="led-lamp led-amber"></span>
           <div class="tel-text">
             <span class="tel-label">ACTIVE MODULE</span>
-            <span class="tel-val" id="activeDeviceBadge">STATION 01</span>
+            <span class="tel-val" id="activeDeviceBadge">STATION 03</span>
           </div>
         </div>
         <div class="telemetry-item">
@@ -325,9 +200,9 @@
 
       <!-- Physical Panel Rocker Switches -->
       <div class="rocker-switches">
-        <button class="rocker-btn" id="backToLandingBtn" type="button" title="Return to 5-Challenge Control Hub">
+        <button class="rocker-btn" id="backToLandingBtn" type="button" title="Return to Station 03 Hub">
           <span class="rocker-led"></span>
-          <span class="rocker-label">◀ ALL 5 STATIONS</span>
+          <span class="rocker-label">◀ MAIN HUB</span>
         </button>
         <button class="rocker-btn active" id="sfxSwitchBtn" type="button" title="Toggle Terminal Audio">
           <span class="rocker-led"></span>
@@ -348,12 +223,12 @@
         <!-- Recessed Green/Amber Phosphor CRT Display -->
         <div class="crt-bezel">
           <div class="bezel-screws">
-            <span></span><span id="crtBezelCode">CRT-DSP // ST-01</span><span></span>
+            <span></span><span id="crtBezelCode">CRT-DSP // ST-03</span><span></span>
           </div>
           <div class="crt-glass" id="crtScreen">
             <div class="crt-glare"></div>
             <div class="crt-header-row">
-              <span id="crtHeaderLabel">SYS.DIAGNOSTIC // G11-SCB // ST-01</span>
+              <span id="crtHeaderLabel">SYS.DIAGNOSTIC // G11-SCB // ST-03</span>
               <span class="blink-cursor">● LIVE</span>
             </div>
 
@@ -371,76 +246,8 @@
           </div>
         </div>
 
-        <!-- Physical Field Decoder Scratchpad Module (For Station 01) -->
-        <div class="hardware-module scratchpad-module" id="scratchpadModule">
-          <div class="module-title-bar">
-            <span class="module-code">MOD-02 // SYMBOL VALUE LOG</span>
-            <button class="recessed-mini-btn" id="clearNotesBtn" type="button">RESET LOG</button>
-          </div>
-          <p class="module-subtext">
-            Optional field log — record each symbol's numerical value as you solve the equations found in the bunker:
-          </p>
-
-          <div class="symbol-log-grid">
-            <label class="symbol-log-cell">
-              <div class="sym-badge" title="Radiation">☢️</div>
-              <div class="sym-meta">
-                <span class="sym-name">RADIATION</span>
-                <div class="sym-input-row">
-                  <span>VAL =</span>
-                  <input type="text" inputmode="numeric" maxlength="2" class="sym-note-input" data-sym="radiation" placeholder="?" />
-                </div>
-              </div>
-            </label>
-
-            <label class="symbol-log-cell">
-              <div class="sym-badge" title="Mechanical Gear">⚙️</div>
-              <div class="sym-meta">
-                <span class="sym-name">MECHANICAL</span>
-                <div class="sym-input-row">
-                  <span>VAL =</span>
-                  <input type="text" inputmode="numeric" maxlength="2" class="sym-note-input" data-sym="gear" placeholder="?" />
-                </div>
-              </div>
-            </label>
-
-            <label class="symbol-log-cell">
-              <div class="sym-badge" title="Delta Hazard">🔺</div>
-              <div class="sym-meta">
-                <span class="sym-name">DELTA TRI</span>
-                <div class="sym-input-row">
-                  <span>VAL =</span>
-                  <input type="text" inputmode="numeric" maxlength="2" class="sym-note-input" data-sym="triangle" placeholder="?" />
-                </div>
-              </div>
-            </label>
-
-            <label class="symbol-log-cell">
-              <div class="sym-badge" title="Biohazard">☣️</div>
-              <div class="sym-meta">
-                <span class="sym-name">BIOHAZARD</span>
-                <div class="sym-input-row">
-                  <span>VAL =</span>
-                  <input type="text" inputmode="numeric" maxlength="2" class="sym-note-input" data-sym="biohazard" placeholder="?" />
-                </div>
-              </div>
-            </label>
-
-            <label class="symbol-log-cell">
-              <div class="sym-badge" title="Cryo Frost">❄️</div>
-              <div class="sym-meta">
-                <span class="sym-name">CRYO-FROST</span>
-                <div class="sym-input-row">
-                  <span>VAL =</span>
-                  <input type="text" inputmode="numeric" maxlength="2" class="sym-note-input" data-sym="snowflake" placeholder="?" />
-                </div>
-              </div>
-            </label>
-          </div>
-        </div>
-
-        <!-- Digital Multimeter & Circuit Assembly Checklist (For Station 03 Circuit Challenge) -->
-        <div class="hardware-module circuit-telemetry-module hidden" id="circuitTelemetryModule">
+        <!-- Digital Multimeter & Circuit Assembly Checklist (Station 03 Circuit Challenge) -->
+        <div class="hardware-module circuit-telemetry-module" id="circuitTelemetryModule">
           <div class="module-title-bar">
             <span class="module-code">MOD-03 // DIGITAL MULTIMETER &amp; OHMMETER</span>
             <button class="recessed-mini-btn" id="resetCircuitBtn" type="button">↺ RESET BENCH</button>
@@ -487,107 +294,11 @@
         </div>
       </section>
 
-      <!-- ==================== RIGHT BAY: KEYPAD CONSOLE OR CIRCUIT LAB ==================== -->
+      <!-- ==================== RIGHT BAY: STATION 03 CIRCUIT LAB ==================== -->
       <section class="bay-right">
 
-        <!-- MODE A: KEYPAD SEQUENCE CONSOLE (Stations 1, 2, 4, 5) -->
-        <div class="hardware-module lock-module" id="lockModule">
-          <div class="module-title-bar">
-            <span class="module-code" id="lockModuleCode">MOD-01 // BLAST DOOR SEQUENCE MATRIX</span>
-            <span class="security-chip locked" id="securityChip">🔒 SECURITY LOCK ACTIVE</span>
-          </div>
-
-          <!-- Target Sequence / Code Array -->
-          <div class="sequence-housing">
-            <div class="housing-label" id="sequenceHousingLabel">REQUIRED DOOR UNLOCK SEQUENCE</div>
-
-            <div class="sequence-cells-grid" id="sequenceGrid">
-              <!-- Populated dynamically with realistic 7-segment ghost backlights -->
-            </div>
-          </div>
-
-          <!-- Vacuum Fluorescent Status Readout Strip -->
-          <div class="vfd-display-well">
-            <div class="vfd-glare"></div>
-            <div class="vfd-text" id="vfdReadout">AWAITING OVERRIDE SEQUENCE...</div>
-          </div>
-
-          <!-- Tactile Mechanical Keypad & Guarded Override Switch -->
-          <div class="keypad-deck" id="keypadDeck">
-            <div class="mechanical-keypad" id="mechKeypad">
-              <button class="mech-key" data-key="1" type="button">
-                <span class="key-led"></span>
-                <span class="key-num">1</span>
-                <span class="key-sub">ALPHA</span>
-              </button>
-              <button class="mech-key" data-key="2" type="button">
-                <span class="key-led"></span>
-                <span class="key-num">2</span>
-                <span class="key-sub">BRAVO</span>
-              </button>
-              <button class="mech-key" data-key="3" type="button">
-                <span class="key-led"></span>
-                <span class="key-num">3</span>
-                <span class="key-sub">CHARLIE</span>
-              </button>
-              <button class="mech-key" data-key="4" type="button">
-                <span class="key-led"></span>
-                <span class="key-num">4</span>
-                <span class="key-sub">DELTA</span>
-              </button>
-              <button class="mech-key" data-key="5" type="button">
-                <span class="key-led"></span>
-                <span class="key-num">5</span>
-                <span class="key-sub">ECHO</span>
-              </button>
-              <button class="mech-key" data-key="6" type="button">
-                <span class="key-led"></span>
-                <span class="key-num">6</span>
-                <span class="key-sub">FOXTROT</span>
-              </button>
-              <button class="mech-key" data-key="7" type="button">
-                <span class="key-led"></span>
-                <span class="key-num">7</span>
-                <span class="key-sub">GOLF</span>
-              </button>
-              <button class="mech-key" data-key="8" type="button">
-                <span class="key-led"></span>
-                <span class="key-num">8</span>
-                <span class="key-sub">HOTEL</span>
-              </button>
-              <button class="mech-key" data-key="9" type="button">
-                <span class="key-led"></span>
-                <span class="key-num">9</span>
-                <span class="key-sub">INDIA</span>
-              </button>
-              <button class="mech-key key-warn" data-key="CLR" type="button">
-                <span class="key-led"></span>
-                <span class="key-num">CLR</span>
-                <span class="key-sub">PURGE</span>
-              </button>
-              <button class="mech-key" data-key="0" type="button">
-                <span class="key-led"></span>
-                <span class="key-num">0</span>
-                <span class="key-sub">NULL</span>
-              </button>
-              <button class="mech-key key-caution" data-key="DEL" type="button">
-                <span class="key-led"></span>
-                <span class="key-num">⌫</span>
-                <span class="key-sub">BACK</span>
-              </button>
-            </div>
-
-            <!-- Heavy Industrial Guarded Actuator Button -->
-            <div class="actuator-housing">
-              <button class="actuator-btn" id="engageOverrideBtn" type="button">
-                <span class="actuator-label">🔓 ENGAGE BLAST DOOR OVERRIDE</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- MODE B: STATION 03 INTERACTIVE 2-PHASE CHALLENGE (PHASE 1: CHECKLIST -> PHASE 2: CONSTRUCT CIRCUIT) -->
-        <div class="hardware-module circuit-lab-module hidden" id="circuitLabModule">
+        <!-- STATION 03 INTERACTIVE 2-PHASE CHALLENGE (PHASE 1: CHECKLIST -> PHASE 2: CONSTRUCT CIRCUIT) -->
+        <div class="hardware-module circuit-lab-module" id="circuitLabModule">
           <div class="module-title-bar">
             <span class="module-code" id="st3PhaseHeaderCode">MOD-03 // PHASE 1: SCAVENGER MATERIALS CHECKLIST</span>
             <span class="security-chip locked" id="circuitStatusChip">📦 LOCATE MATERIALS (0/4)</span>
@@ -768,9 +479,9 @@
 
     <!-- Bottom Chassis Footer & Hazard Strip -->
     <footer class="hardware-footer">
-      <span id="footerStationId">G11-SCB CONTAINMENT DIVISION // STATION 01 TERMINAL</span>
+      <span id="footerStationId">G11-SCB CONTAINMENT DIVISION // STATION 03 TERMINAL</span>
       <span class="cctv-stealth-indicator hidden" id="terminalCctvIndicator" title="Background CCTV Uplink Active">● CCTV BG LIVE</span>
-      <span>KEYBOARD INPUT ACTIVE [0-9, BACKSPACE, ENTER, ESC]</span>
+      <span>KEYBOARD INPUT ACTIVE [ENTER TO TEST BREAKER, ESC TO RESET]</span>
     </footer>
     <div class="hazard-strip"></div>
   </div>
@@ -820,18 +531,14 @@
         </div>
       </div>
 
-      <!-- DEVICE CHALLENGE SELECTOR BAR -->
+      <!-- ACTIVE CHALLENGE BAR (STATION 03 ONLY) -->
       <div class="device-assign-bar">
         <div class="assign-label">
-          <strong>🖥️ ASSIGN THIS DEVICE TO CHALLENGE:</strong>
-          <span>Select a station below to view its clues/materials or switch this device's active console</span>
+          <strong>🖥️ ACTIVE CHALLENGE MODULE:</strong>
+          <span>Station 03: Simple Circuit &amp; Conductor Lab</span>
         </div>
         <div class="device-station-pills" id="deviceStationSelector">
-          <button class="st-pill active" data-st="1" type="button">STATION 01 (SYMBOLS)</button>
-          <button class="st-pill" data-st="2" type="button">STATION 02 (REACTOR)</button>
-          <button class="st-pill" data-st="3" type="button">STATION 03 (CIRCUIT LAB)</button>
-          <button class="st-pill" data-st="4" type="button">STATION 04 (CRYO)</button>
-          <button class="st-pill" data-st="5" type="button">STATION 05 (EXIT DOOR)</button>
+          <button class="st-pill active" data-st="3" type="button">STATION 03 (CIRCUIT LAB)</button>
         </div>
       </div>
 
@@ -873,12 +580,12 @@
         <div class="btab-panel" id="tab-materials">
           <div class="answer-key-banner">
             <div class="ak-block">
-              <span class="ak-label" id="akStationLabel">STATION 01 MASTER UNLOCK CODE</span>
-              <strong class="ak-code" id="backendMasterCode">578565</strong>
+              <span class="ak-label" id="akStationLabel">STATION 03 SOLUTION / KEY</span>
+              <strong class="ak-code" id="backendMasterCode">BATTERY + WIRE + BULB + METAL</strong>
             </div>
             <div class="ak-block">
               <span class="ak-label">DIRECT DEVICE LINK</span>
-              <div class="ak-symbols" id="backendDirectLink">/#station-1</div>
+              <div class="ak-symbols" id="backendDirectLink">/#station-3</div>
             </div>
             <div class="ak-block">
               <span class="ak-label">STATION SESSION STATS</span>
@@ -892,59 +599,11 @@
           </div>
         </div>
 
-        <!-- TAB 3: BACKEND SETTINGS FOR SELECTED STATION -->
+        <!-- TAB 3: BACKEND SETTINGS FOR STATION 03 -->
         <div class="btab-panel" id="tab-settings">
           <div class="settings-grid">
-            <!-- Card A: Station 1 Symbol Values -->
-            <div class="settings-card" id="st1SymbolsCard">
-              <h3>STATION 01: SYMBOL NUMERICAL VALUES (0–9)</h3>
-              <p class="settings-hint">Changing these values automatically updates all 6 equations and the 6-digit door unlock code:</p>
-              <div class="sym-config-list">
-                <label class="sym-cfg-row">
-                  <span>☢️ RADIATION</span>
-                  <input type="number" min="0" max="9" id="cfg-sym-radiation" value="5" />
-                </label>
-                <label class="sym-cfg-row">
-                  <span>⚙️ MECHANICAL GEAR</span>
-                  <input type="number" min="0" max="9" id="cfg-sym-gear" value="7" />
-                </label>
-                <label class="sym-cfg-row">
-                  <span>🔺 DELTA HAZARD</span>
-                  <input type="number" min="0" max="9" id="cfg-sym-triangle" value="8" />
-                </label>
-                <label class="sym-cfg-row">
-                  <span>☣️ BIOHAZARD</span>
-                  <input type="number" min="0" max="9" id="cfg-sym-biohazard" value="5" />
-                </label>
-                <label class="sym-cfg-row">
-                  <span>❄️ CRYO-FROST</span>
-                  <input type="number" min="0" max="9" id="cfg-sym-snowflake" value="6" />
-                </label>
-              </div>
-            </div>
-
-            <!-- Card B: Stations 2, 4, 5 Passcode & Clue Editor -->
-            <div class="settings-card hidden" id="stGenericCodeCard">
-              <h3 id="genCfgHeader">STATION PASSCODE &amp; CLUE CONFIG</h3>
-              <p class="settings-hint">Customize the target unlock code and printable clue card for this station:</p>
-              <div class="form-stack">
-                <label>
-                  <span>Station Header Title</span>
-                  <input type="text" id="cfgStationTitle" />
-                </label>
-                <label>
-                  <span>Target Unlock Code (Digits 0–9, up to 8 digits)</span>
-                  <input type="text" inputmode="numeric" maxlength="8" id="cfgStationCode" />
-                </label>
-                <label>
-                  <span>Printable Room Clue Text / Equation</span>
-                  <input type="text" id="cfgStationClue" />
-                </label>
-              </div>
-            </div>
-
-            <!-- Card C: Station 03 Circuit Materials Info -->
-            <div class="settings-card hidden" id="st3CircuitConfigCard">
+            <!-- Station 03 Circuit Materials Info -->
+            <div class="settings-card" id="st3CircuitConfigCard">
               <h3>STATION 03: CIRCUIT &amp; CONDUCTOR MATERIALS</h3>
               <p class="settings-hint">
                 Players must first complete the 4-item Scavenger Checklist, then assemble the 12V Battery + Copper Wire + Light Bulb, and pick a conductive material to bridge the broken wire:
@@ -966,16 +625,16 @@
               <h3>FULL-SCREEN GREEN VICTORY &amp; DISPLAY SETTINGS</h3>
               <div class="form-stack">
                 <label>
+                  <span>Station Header Title</span>
+                  <input type="text" id="cfgStationTitle" value="STATION 03: EMERGENCY CIRCUIT &amp; CONDUCTOR LAB" />
+                </label>
+                <label>
                   <span>Full-Screen Green Banner Title</span>
-                  <input type="text" id="cfgVictoryTitle" value="ACCESS GRANTED" />
+                  <input type="text" id="cfgVictoryTitle" value="ACCESS GRANTED // CIRCUIT ENERGIZED" />
                 </label>
                 <label>
                   <span>Full-Screen Green Directive Subtitle</span>
-                  <input type="text" id="cfgVictorySubtitle" value="BLAST DOOR UNSEALED — PROCEED TO NEXT CHALLENGE STATION" />
-                </label>
-                <label class="checkbox-row">
-                  <input type="checkbox" id="cfgShowScratchpad" checked />
-                  <span>Show Symbol Value Scratchpad on Left Bay</span>
+                  <input type="text" id="cfgVictorySubtitle" value="EMERGENCY BULB LIT — HIDDEN DOOR UNLOCKED!" />
                 </label>
               </div>
 
@@ -1036,7 +695,7 @@
               <div>
                 <h3>📡 THIS DEVICE: BACKGROUND CCTV CAMERA UPLINK</h3>
                 <p class="settings-hint">
-                  Arm any station laptop, tablet, or phone to stream its camera silently in the background while players solve Stations 01–05 (even when tabs are switched or minimized).
+                  Arm any Station 03 laptop, tablet, or phone to stream its camera silently in the background while players solve Station 03 (even when tabs are switched or minimized).
                 </p>
               </div>
               <span class="security-chip locked" id="cctvSenderChip">OFFLINE</span>
@@ -1046,12 +705,12 @@
               <label>
                 <span>Camera Channel Slot (1–5)</span>
                 <select id="cctvCfgSlot">
-                  <option value="auto">AUTO (Follow Active Station 01–05)</option>
-                  <option value="1">CAM-01 // Station 01 (Airlock Alpha)</option>
-                  <option value="2">CAM-02 // Station 02 (Reactor Core)</option>
-                  <option value="3">CAM-03 // Station 03 (Circuit Lab)</option>
-                  <option value="4">CAM-04 // Station 04 (Cryo-Chamber)</option>
-                  <option value="5">CAM-05 // Station 05 (Exit Door)</option>
+                  <option value="auto">AUTO (Station 03 Default — CAM-03)</option>
+                  <option value="1">CAM-01 // Station 03 Angle 1</option>
+                  <option value="2">CAM-02 // Station 03 Angle 2</option>
+                  <option value="3">CAM-03 // Station 03 Circuit Lab</option>
+                  <option value="4">CAM-04 // Station 03 Angle 4</option>
+                  <option value="5">CAM-05 // Station 03 Angle 5</option>
                 </select>
               </label>
 

@@ -109,16 +109,16 @@ function buildChannelsSnapshot(backendData) {
     const sender = senderId ? senders.get(senderId) : null;
     const isOnline = !!(sender && now - sender.lastSeen <= SENDER_TTL_MS);
     const frameEntry = frames.get(camId);
-    const stationMeta = backendData && backendData.stations && backendData.stations[camId];
+    const stationMeta = backendData && backendData.stations && backendData.stations[3];
 
     channels.push({
       camId,
-      stationId: isOnline ? sender.stationId : camId,
-      stationTitle: stationMeta ? stationMeta.title : `STATION 0${camId}`,
+      stationId: isOnline ? sender.stationId : 3,
+      stationTitle: stationMeta ? `${stationMeta.title} // ANGLE ${camId}` : `STATION 03 // ANGLE ${camId}`,
       stationStats: stationMeta && stationMeta.stats ? stationMeta.stats : { attempts: 0, solves: 0 },
       online: isOnline,
       senderId: isOnline ? sender.senderId : null,
-      label: isOnline ? sender.label : `CAM-0${camId} // STATION 0${camId}`,
+      label: isOnline ? sender.label : `CAM-0${camId} // STATION 03`,
       deviceLabel: isOnline ? sender.deviceLabel : '',
       transportMode: isOnline ? sender.transportMode : 'auto',
       webrtcState: isOnline ? sender.webrtcState : 'offline',
@@ -269,8 +269,8 @@ async function handleCctvRequest(req, res, helpers) {
     const senderObj = {
       senderId,
       camId,
-      stationId: parseInt(body.stationId, 10) || camId,
-      label: String(body.label || `CAM-0${camId} // STATION 0${camId}`).slice(0, 80),
+      stationId: 3,
+      label: String(body.label || `CAM-0${camId} // STATION 03`).slice(0, 80),
       deviceLabel: String(body.deviceLabel || '').slice(0, 80),
       transportMode: String(body.transportMode || 'auto').slice(0, 20),
       webrtcState: String(body.webrtcState || 'ready').slice(0, 32),

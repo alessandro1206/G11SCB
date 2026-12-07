@@ -55,8 +55,7 @@
 
     const stHash = hash.match(/station-([1-5])/i);
     const stQuery = parseInt(search.get('station'), 10);
-    if (stHash) intent.stationId = parseInt(stHash[1], 10);
-    else if (stQuery >= 1 && stQuery <= 5) intent.stationId = stQuery;
+    if (stHash || (stQuery >= 1 && stQuery <= 5)) intent.stationId = 3;
 
     if (/[&#?](cctv|cam)=(1|true|on)\b/i.test(hash) || ['1', 'true', 'on'].includes((search.get('cctv') || '').toLowerCase())) {
       intent.autoArm = true;
@@ -99,8 +98,8 @@
   const senderState = {
     config: loadSenderConfig(),
     senderId: null,
-    activeCamId: 1,
-    activeStationId: initialIntent.stationId || 1,
+    activeCamId: 3,
+    activeStationId: initialIntent.stationId || 3,
     stationSolved: false,
     streaming: false,
     starting: false,
@@ -140,7 +139,7 @@
       const n = parseInt(senderState.config.camSlot, 10);
       if (n >= 1 && n <= MAX_CAMS) return n;
     }
-    return Math.min(MAX_CAMS, Math.max(1, parseInt(senderState.activeStationId, 10) || 1));
+    return 3;
   }
 
   function createBackgroundWorker() {
@@ -1029,7 +1028,7 @@
             <div class="cctv-feed-id-group">
               <span class="cctv-rec-dot" id="cctvRecDot-${camId}"></span>
               <span class="cctv-cam-code">CAM-0${camId}</span>
-              <span class="cctv-station-name" id="cctvStationName-${camId}">STATION 0${camId}</span>
+              <span class="cctv-station-name" id="cctvStationName-${camId}">STATION 03 // ANGLE ${camId}</span>
             </div>
             <div class="cctv-feed-badges">
               <span class="cctv-solve-badge" id="cctvSolveBadge-${camId}">LOCKED</span>
@@ -1044,7 +1043,7 @@
               <div class="cctv-static-noise"></div>
               <div class="cctv-standby-content">
                 <span class="standby-code">NO SIGNAL // CAM-0${camId}</span>
-                <span class="standby-sub">Awaiting background uplink from Station 0${camId} device</span>
+                <span class="standby-sub">Awaiting background uplink from Station 03 CAM-0${camId}</span>
                 <button class="cctv-mini-copy-btn" data-copy-cam="${camId}" type="button">
                   📋 COPY CAM-0${camId} SETUP LINK
                 </button>
@@ -1086,7 +1085,7 @@
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
         const camId = parseInt(btn.dataset.copyCam, 10);
-        const url = `${window.location.origin}/#station-${camId}&cctv=1`;
+        const url = `${window.location.origin}/#station-3&cam=${camId}&cctv=1`;
         copyToClipboard(url, btn, '✅ COPIED!');
       });
     });
@@ -1131,13 +1130,13 @@
     let html = '';
 
     for (let i = 1; i <= MAX_CAMS; i++) {
-      const stationCctvUrl = `${origin}/#station-${i}&cctv=1`;
+      const stationCctvUrl = `${origin}/#station-3&cam=${i}&cctv=1`;
       const covertCamUrl = `${origin}/#cam-${i}`;
       html += `
         <div class="cctv-link-card">
           <div class="cctv-link-title">DEVICE #0${i} (CAM-0${i})</div>
           <div class="cctv-link-row">
-            <span class="cctv-link-url" title="${escapeHtml(stationCctvUrl)}">/#station-${i}&amp;cctv=1</span>
+            <span class="cctv-link-url" title="${escapeHtml(stationCctvUrl)}">/#station-3&amp;cam=${i}&amp;cctv=1</span>
             <button class="recessed-mini-btn" data-copy-url="${escapeHtml(stationCctvUrl)}" type="button">GAME+BG</button>
             <button class="recessed-mini-btn" data-copy-url="${escapeHtml(covertCamUrl)}" type="button">CAM ONLY</button>
           </div>

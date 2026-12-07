@@ -16,53 +16,9 @@ const PUBLIC_CIRCUIT_MATERIALS = [
   { id: 'key', name: 'BRASS / METAL KEY', icon: '🔑' }
 ];
 
-// Public-only fallback state (contains NO secret unlock codes or equation answers)
+// Public-only fallback state — Station 03 Only (contains NO secret answers)
 let publicData = {
   stations: {
-    1: {
-      id: 1,
-      type: 'symbol-sequence',
-      serial: 'UNIT: G11-SCB // SEC-01 // MK-IV',
-      title: 'STATION 01: AIRLOCK ALPHA BLAST DOOR',
-      sequenceSlots: [
-        { slot: 1, glyph: '☢️' },
-        { slot: 2, glyph: '⚙️' },
-        { slot: 3, glyph: '🔺' },
-        { slot: 4, glyph: '☣️' },
-        { slot: 5, glyph: '❄️' },
-        { slot: 6, glyph: '☢️' }
-      ],
-      crtLines: [
-        '[SYS] AIRLOCK ALPHA BLAST DOOR SEALED.',
-        '[DIR] FIND THE 6 EQUATIONS SCATTERED IN THE ROOM.',
-        '[DIR] SOLVE THE VALUE OF EACH HAZARD SYMBOL.',
-        '[REQ] INPUT THE 6-SYMBOL SEQUENCE TO UNLOCK DOOR.'
-      ],
-      showScratchpad: true,
-      victoryTitle: 'ACCESS GRANTED',
-      victorySubtitle: 'STATION 01 COMPLETE — PROCEED IMMEDIATELY TO STATION 02'
-    },
-    2: {
-      id: 2,
-      type: 'code-lock',
-      serial: 'UNIT: G11-SCB // SEC-02 // MK-IV',
-      title: 'STATION 02: REACTOR CORE OVERRIDE',
-      sequenceSlots: [
-        { slot: 1, glyph: '⚡' },
-        { slot: 2, glyph: '🌡️' },
-        { slot: 3, glyph: '🔋' },
-        { slot: 4, glyph: '⚡' }
-      ],
-      crtLines: [
-        '[SYS] SECTOR BETA REACTOR CORE CRITICAL.',
-        '[DIR] LOCATE THE REACTOR STABILIZATION CLUES AT STATION 02.',
-        '[DIR] DETERMINE THE OVERRIDE PASSCODE.',
-        '[REQ] ENTER THE PASSCODE TO STABILIZE CORE.'
-      ],
-      showScratchpad: false,
-      victoryTitle: 'ACCESS GRANTED',
-      victorySubtitle: 'STATION 02 COMPLETE — PROCEED IMMEDIATELY TO STATION 03'
-    },
     3: {
       id: 3,
       type: 'circuit-lab',
@@ -80,52 +36,9 @@ let publicData = {
         '[DIR] STEP 2: CONSTRUCT THE SIMPLE CIRCUIT (BATTERY + WIRES + BULB).',
         '[REQ] STEP 3: BRIDGE BROKEN WIRE WITH A CONDUCTOR TO LIGHT BULB!'
       ],
-      showScratchpad: false,
       victoryTitle: 'ACCESS GRANTED // CIRCUIT ENERGIZED',
-      victorySubtitle: 'EMERGENCY BULB LIT — HIDDEN DOOR UNLOCKED! PROCEED TO STATION 04',
+      victorySubtitle: 'EMERGENCY BULB LIT — HIDDEN DOOR UNLOCKED!',
       circuitMaterials: PUBLIC_CIRCUIT_MATERIALS
-    },
-    4: {
-      id: 4,
-      type: 'code-lock',
-      serial: 'UNIT: G11-SCB // SEC-04 // MK-IV',
-      title: 'STATION 04: CRYO-CONTAINMENT TERMINAL',
-      sequenceSlots: [
-        { slot: 1, glyph: '❄️' },
-        { slot: 2, glyph: '🧪' },
-        { slot: 3, glyph: '☣️' },
-        { slot: 4, glyph: '❄️' }
-      ],
-      crtLines: [
-        '[SYS] SECTOR DELTA CRYO-CHAMBER SEAL ENGAGED.',
-        '[DIR] INSPECT CONTAINMENT LOGS AT STATION 04.',
-        '[DIR] IDENTIFY THERMAL OVERRIDE SEQUENCE.',
-        '[REQ] ENTER OVERRIDE CODE TO UNLOCK CHAMBER.'
-      ],
-      showScratchpad: false,
-      victoryTitle: 'ACCESS GRANTED',
-      victorySubtitle: 'STATION 04 COMPLETE — PROCEED IMMEDIATELY TO STATION 05'
-    },
-    5: {
-      id: 5,
-      type: 'code-lock',
-      serial: 'UNIT: G11-SCB // SEC-05 // MK-IV',
-      title: 'STATION 05: MASTER EVACUATION BLAST DOOR',
-      sequenceSlots: [
-        { slot: 1, glyph: '🚨' },
-        { slot: 2, glyph: '🔓' },
-        { slot: 3, glyph: '☢️' },
-        { slot: 4, glyph: '🚨' }
-      ],
-      crtLines: [
-        '[SYS] FINAL SURFACE EVACUATION BLAST DOOR.',
-        '[DIR] COMBINE FINAL BUNKER CLEARANCE DATA AT STATION 05.',
-        '[DIR] AUTHORIZE MASTER EVACUATION SEQUENCE.',
-        '[REQ] INPUT MASTER CODE TO ESCAPE THE BUNKER!'
-      ],
-      showScratchpad: false,
-      victoryTitle: 'ACCESS GRANTED // BUNKER ESCAPED!',
-      victorySubtitle: 'ALL 5 STATIONS CLEARED — SURFACE BLAST DOORS OPEN!'
     }
   }
 };
@@ -136,10 +49,8 @@ let operatorPasscodeSession = null;
 
 let state = {
   onLandingPage: true, // Start on the Landing Page first!
-  stationId: 1,
+  stationId: 3,
   solvedStations: {},
-  slots: ['', '', '', '', '', ''],
-  activeSlot: 0,
   unlocked: false,
   sfxEnabled: true,
   circuit: {
@@ -155,28 +66,14 @@ let state = {
 };
 
 function getCurrentStationConfig() {
-  if (adminData && adminData.stations && adminData.stations[state.stationId]) {
-    return adminData.stations[state.stationId];
+  if (adminData && adminData.stations && adminData.stations[3]) {
+    return adminData.stations[3];
   }
-  return publicData.stations[state.stationId] || publicData.stations[1];
+  return publicData.stations[3];
 }
 
 function detectInitialDeviceStation() {
-  const hashMatch = window.location.hash.match(/(?:station-|cam-)(\d)/i);
-  if (hashMatch) {
-    const n = parseInt(hashMatch[1], 10);
-    if (n >= 1 && n <= 5) return n;
-  }
-  const params = new URLSearchParams(window.location.search);
-  const qSt = parseInt(params.get('station') || params.get('cam'), 10);
-  if (qSt >= 1 && qSt <= 5) return qSt;
-
-  try {
-    const saved = parseInt(localStorage.getItem(DEVICE_STATION_STORAGE_KEY), 10);
-    if (saved >= 1 && saved <= 5) return saved;
-  } catch (e) {}
-
-  return 1;
+  return 3;
 }
 
 function showLandingScreen() {
@@ -196,32 +93,27 @@ function enterBunkerTerminal() {
 }
 
 function updateLandingPageLabels() {
-  const stId = state.stationId;
-  const stCfg = getCurrentStationConfig();
-  const assignEl = document.getElementById('landingAssignedStation');
-  const descEl = document.getElementById('landingStationDesc');
-  if (assignEl) assignEl.textContent = `STATION 0${stId}`;
-  if (descEl) descEl.textContent = `Assigned Terminal: ${stCfg.title}`;
-
-  [1, 2, 3, 4, 5].forEach((id) => {
-    const isSolved = !!(state.solvedStations && state.solvedStations[id]);
-    const boxEl = document.querySelector(`.challenge-box[data-launch-station="${id}"]`);
-    const statusEl = document.getElementById(`cbox-status-${id}`);
-    if (boxEl) {
-      boxEl.classList.toggle('solved-box', isSolved);
-    }
-    if (statusEl && isSolved) {
+  const isSolved = !!(state.solvedStations && state.solvedStations[3]);
+  const boxEl = document.querySelector('.challenge-box[data-launch-station="3"]');
+  const statusEl = document.getElementById('cbox-status-3');
+  if (boxEl) {
+    boxEl.classList.toggle('solved-box', isSolved);
+  }
+  if (statusEl) {
+    if (isSolved) {
       statusEl.className = 'cbox-status solved';
       statusEl.innerHTML = '<i class="jewel-led green"></i> UNSEALED';
+    } else {
+      statusEl.className = 'cbox-status';
+      statusEl.innerHTML = '<i class="jewel-led amber"></i> LOCKED';
     }
-  });
+  }
 }
 
-function assignDeviceToStation(stationNum) {
-  const stId = Math.min(5, Math.max(1, parseInt(stationNum, 10) || 1));
+function assignDeviceToStation() {
+  const stId = 3;
   state.stationId = stId;
   state.unlocked = false;
-  state.activeSlot = 0;
   state.circuit = {
     phase: 1,
     scavengerFound: [false, false, false, false],
@@ -236,12 +128,6 @@ function assignDeviceToStation(stationNum) {
   try {
     localStorage.setItem(DEVICE_STATION_STORAGE_KEY, String(stId));
   } catch (e) {}
-
-  history.replaceState(null, '', `#station-${stId}`);
-
-  const stCfg = getCurrentStationConfig();
-  const slotCount = (stCfg.sequenceSlots && stCfg.sequenceSlots.length) || 6;
-  state.slots = Array(slotCount).fill('');
 
   updateLandingPageLabels();
   applyStationToUI();
@@ -398,18 +284,12 @@ async function fetchPublicConfig() {
     const res = await fetch('/api/config');
     if (res.ok) {
       const data = await res.json();
-      if (data && data.stations) {
+      if (data && data.stations && data.stations[3]) {
         publicData = data;
       }
     }
   } catch (err) {
     console.warn('Using local public config:', err);
-  }
-  const stCfg = getCurrentStationConfig();
-  const slotCount = (stCfg.sequenceSlots && stCfg.sequenceSlots.length) || 6;
-  if (state.slots.length !== slotCount) {
-    state.slots = Array(slotCount).fill('');
-    state.activeSlot = 0;
   }
   updateLandingPageLabels();
   applyStationToUI();
@@ -417,18 +297,17 @@ async function fetchPublicConfig() {
 }
 
 function applyStationToUI() {
-  const stId = state.stationId;
+  const stId = 3;
   const stCfg = getCurrentStationConfig();
-  const isCircuitStation = stCfg.type === 'circuit-lab';
 
   // 1. Hardware Header & CRT Labels
   document.getElementById('stationSerialText').textContent =
-    stCfg.serial || `UNIT: G11-SCB // SEC-0${stId} // MK-IV`;
+    stCfg.serial || 'UNIT: G11-SCB // SEC-03 // CIRCUIT-MK-IV';
   document.getElementById('stationHeaderTitle').textContent = stCfg.title;
-  document.getElementById('activeDeviceBadge').textContent = `STATION 0${stId}`;
-  document.getElementById('crtBezelCode').textContent = `CRT-DSP // ST-0${stId}`;
-  document.getElementById('crtHeaderLabel').textContent = `SYS.DIAGNOSTIC // G11-SCB // ST-0${stId}`;
-  document.getElementById('footerStationId').textContent = `G11-SCB CONTAINMENT DIVISION // STATION 0${stId} TERMINAL`;
+  document.getElementById('activeDeviceBadge').textContent = 'STATION 03';
+  document.getElementById('crtBezelCode').textContent = 'CRT-DSP // ST-03';
+  document.getElementById('crtHeaderLabel').textContent = 'SYS.DIAGNOSTIC // G11-SCB // ST-03';
+  document.getElementById('footerStationId').textContent = 'G11-SCB CONTAINMENT DIVISION // STATION 03 TERMINAL';
 
   // 2. CRT Initial Log Lines
   const crtLog = document.getElementById('crtLog');
@@ -441,67 +320,19 @@ function applyStationToUI() {
       .join('');
   }
 
-  // 3. Toggle between Keypad Mode vs. Circuit Lab Mode
-  const scratchMod = document.getElementById('scratchpadModule');
-  const circuitTelMod = document.getElementById('circuitTelemetryModule');
-  const lockMod = document.getElementById('lockModule');
-  const circuitLabMod = document.getElementById('circuitLabModule');
-
-  if (isCircuitStation) {
-    scratchMod.style.display = 'none';
-    circuitTelMod.classList.remove('hidden');
-    lockMod.classList.add('hidden');
-    circuitLabMod.classList.remove('hidden');
-    renderCircuitMaterialsTray(stCfg.circuitMaterials || PUBLIC_CIRCUIT_MATERIALS);
-    renderCircuitLabState();
-  } else {
-    circuitTelMod.classList.add('hidden');
-    circuitLabMod.classList.add('hidden');
-    lockMod.classList.remove('hidden');
-    scratchMod.style.display = stCfg.showScratchpad ? 'block' : 'none';
-
-    const seqGrid = document.getElementById('sequenceGrid');
-    const slotsArr = stCfg.sequenceSlots || [];
-    document.getElementById('sequenceHousingLabel').textContent =
-      `REQUIRED STATION 0${stId} UNLOCK SEQUENCE (${slotsArr.length} DIGITS)`;
-
-    seqGrid.style.gridTemplateColumns = `repeat(${Math.min(slotsArr.length, 6)}, 1fr)`;
-    seqGrid.innerHTML = slotsArr
-      .map(
-        (s, idx) => `
-        <div class="seq-cell ${idx === state.activeSlot ? 'active' : ''}" data-slot="${idx}">
-          <div class="cell-header">
-            <span class="cell-pos">CH-0${idx + 1}</span>
-            <span class="cell-led"></span>
-          </div>
-          <div class="cell-symbol-window">
-            <span class="hazard-glyph">${s.glyph}</span>
-          </div>
-          <div class="cell-seven-seg" id="digit-slot-${idx}">${state.slots[idx] !== '' ? state.slots[idx] : '-'}</div>
-        </div>
-      `
-      )
-      .join('');
-
-    seqGrid.querySelectorAll('.seq-cell').forEach((cell) => {
-      cell.addEventListener('click', () => {
-        if (state.unlocked) return;
-        playControlClick();
-        state.activeSlot = parseInt(cell.dataset.slot, 10);
-        renderConsole();
-      });
-    });
-  }
+  // 3. Render Station 03 Circuit Lab
+  renderCircuitMaterialsTray(stCfg.circuitMaterials || PUBLIC_CIRCUIT_MATERIALS);
+  renderCircuitLabState();
 
   // 4. Full-Screen Green Takeover Texts
   document.getElementById('greenStatusPill').textContent =
-    `STATION 0${stId} AUTHORIZATION VERIFIED // OVERRIDE COMPLETE`;
+    'STATION 03 AUTHORIZATION VERIFIED // OVERRIDE COMPLETE';
   document.getElementById('greenVictoryTitle').textContent =
-    stCfg.victoryTitle || 'ACCESS GRANTED';
+    stCfg.victoryTitle || 'ACCESS GRANTED // CIRCUIT ENERGIZED';
   document.getElementById('greenVictorySubtitle').textContent =
-    stCfg.victorySubtitle || 'BLAST DOOR UNSEALED';
+    stCfg.victorySubtitle || 'EMERGENCY BULB LIT — HIDDEN DOOR UNLOCKED!';
 
-  if (adminData) {
+  if (adminData && adminData.stations && adminData.stations[stId]) {
     populateBackendPortalForStation(stId, adminData.stations[stId]);
   }
 }
@@ -512,10 +343,10 @@ function updateGreenVerifiedBadges(verifiedSlots) {
   const slotsArr = verifiedSlots || getCurrentStationConfig().sequenceSlots || [];
   verifiedRow.innerHTML = slotsArr
     .map(
-      (s, idx) => `
+      (s) => `
       <div class="green-seq-card">
         <span class="green-seq-sym">${s.glyph}</span>
-        <span class="green-seq-val">${s.value !== undefined ? s.value : state.slots[idx] || '✓'}</span>
+        <span class="green-seq-val">${s.value !== undefined ? s.value : '✓'}</span>
       </div>
     `
     )
@@ -893,47 +724,25 @@ async function authenticateOperator(passcode) {
 function populateBackendPortalForStation(stId, stCfg) {
   if (!stCfg) return;
 
-  document.querySelectorAll('#deviceStationSelector .st-pill').forEach((pill) => {
-    pill.classList.toggle('active', parseInt(pill.dataset.st, 10) === stId);
-  });
-
   // Tab 1: Printable Clues
   const cluesGrid = document.getElementById('backendCluesGrid');
-  if (stId === 1 && Array.isArray(stCfg.equations)) {
-    cluesGrid.innerHTML = stCfg.equations
-      .map(
-        (eq) => `
-        <div class="clue-card-item">
-          <span class="clue-card-header">${eq.title}</span>
-          <div class="clue-card-formula">${eq.formula}</div>
-          <span class="clue-card-note">Crew Key: ${eq.solutionNote}</span>
-          <span class="clue-card-hide">📍 ${eq.hidingSuggestion}</span>
-        </div>
-      `
-      )
-      .join('');
-  } else {
-    const cluesList = stCfg.clues || [
-      { title: `STATION 0${stId} CLUE CARD`, formula: `CODE: ${stCfg.code}`, note: `Unlock Code: ${stCfg.code}` }
-    ];
-    cluesGrid.innerHTML = cluesList
-      .map(
-        (c) => `
-        <div class="clue-card-item">
-          <span class="clue-card-header">G11-SCB // ${c.title}</span>
-          <div class="clue-card-formula">${c.formula}</div>
-          <span class="clue-card-note">${c.note || ''}</span>
-        </div>
-      `
-      )
-      .join('');
-  }
+  const cluesList = stCfg.clues || [];
+  cluesGrid.innerHTML = cluesList
+    .map(
+      (c) => `
+      <div class="clue-card-item">
+        <span class="clue-card-header">G11-SCB // ${c.title}</span>
+        <div class="clue-card-formula">${c.formula}</div>
+        <span class="clue-card-note">${c.note || ''}</span>
+      </div>
+    `
+    )
+    .join('');
 
   // Tab 2: Master Answer Key & Materials Checklist
-  document.getElementById('akStationLabel').textContent = `STATION 0${stId} SOLUTION / KEY`;
-  document.getElementById('backendMasterCode').textContent =
-    stCfg.type === 'circuit-lab' ? 'BATTERY + WIRE + BULB + METAL' : stCfg.code;
-  document.getElementById('backendDirectLink').textContent = `${window.location.origin}/#station-${stId}`;
+  document.getElementById('akStationLabel').textContent = 'STATION 03 SOLUTION / KEY';
+  document.getElementById('backendMasterCode').textContent = 'BATTERY + WIRE + BULB + METAL';
+  document.getElementById('backendDirectLink').textContent = `${window.location.origin}/#station-3`;
   const stats = stCfg.stats || { attempts: 0, solves: 0 };
   document.getElementById('backendStatsSummary').textContent =
     `Attempts: ${stats.attempts || 0} | Solves: ${stats.solves || 0}`;
@@ -957,37 +766,11 @@ function populateBackendPortalForStation(stId, stCfg) {
     )
     .join('');
 
-  // Tab 3: Station Configurator
-  const st1Card = document.getElementById('st1SymbolsCard');
-  const genCard = document.getElementById('stGenericCodeCard');
-  const st3Card = document.getElementById('st3CircuitConfigCard');
-
-  st1Card.classList.add('hidden');
-  genCard.classList.add('hidden');
-  st3Card.classList.add('hidden');
-
-  if (stId === 1) {
-    st1Card.classList.remove('hidden');
-    if (adminData && adminData.station1Symbols) {
-      Object.keys(adminData.station1Symbols).forEach((k) => {
-        const inp = document.getElementById(`cfg-sym-${k}`);
-        if (inp) inp.value = adminData.station1Symbols[k].value;
-      });
-    }
-  } else if (stId === 3) {
-    st3Card.classList.remove('hidden');
-  } else {
-    genCard.classList.remove('hidden');
-    document.getElementById('genCfgHeader').textContent = `STATION 0${stId}: PASSCODE & CLUE CONFIG`;
-    document.getElementById('cfgStationTitle').value = stCfg.title || '';
-    document.getElementById('cfgStationCode').value = stCfg.code || '';
-    const firstClue = (stCfg.clues && stCfg.clues[0] && stCfg.clues[0].formula) || '';
-    document.getElementById('cfgStationClue').value = firstClue;
-  }
-
-  document.getElementById('cfgVictoryTitle').value = stCfg.victoryTitle || 'ACCESS GRANTED';
+  // Tab 3: Station 03 Settings
+  const titleEl = document.getElementById('cfgStationTitle');
+  if (titleEl) titleEl.value = stCfg.title || '';
+  document.getElementById('cfgVictoryTitle').value = stCfg.victoryTitle || 'ACCESS GRANTED // CIRCUIT ENERGIZED';
   document.getElementById('cfgVictorySubtitle').value = stCfg.victorySubtitle || '';
-  document.getElementById('cfgShowScratchpad').checked = !!stCfg.showScratchpad;
 }
 
 // ============================================================================
@@ -1008,16 +791,6 @@ function appendCrtLog(prefix, message, isHighlight = false) {
 }
 
 function renderConsole() {
-  const cells = document.querySelectorAll('#sequenceGrid .seq-cell');
-  cells.forEach((cell, idx) => {
-    const val = state.slots[idx] !== undefined ? state.slots[idx] : '';
-    const digitEl = document.getElementById(`digit-slot-${idx}`);
-    if (digitEl) digitEl.textContent = val !== '' ? val : '-';
-
-    cell.classList.toggle('active', !state.unlocked && idx === state.activeSlot);
-    cell.classList.toggle('filled', val !== '');
-  });
-
   const fullGreenScreen = document.getElementById('fullGreenScreen');
   const doorLamp = document.getElementById('doorStatusLamp');
   const doorText = document.getElementById('doorStatusText');
@@ -1033,134 +806,13 @@ function renderConsole() {
   }
 }
 
-function handleInputKey(key) {
-  if (state.unlocked) return;
-
-  const maxSlots = state.slots.length;
-  const vfd = document.getElementById('vfdReadout');
-  vfd.className = 'vfd-text';
-
-  if (key === 'CLR') {
-    playControlClick();
-    state.slots = Array(maxSlots).fill('');
-    state.activeSlot = 0;
-    vfd.textContent = `BUFFER PURGED // AWAITING ${maxSlots}-DIGIT SEQUENCE...`;
-    appendCrtLog('CLR', 'SEQUENCE MEMORY BUFFER CLEARED.');
-    renderConsole();
-    return;
-  }
-
-  if (key === 'DEL') {
-    playControlClick();
-    if (state.slots[state.activeSlot] !== '') {
-      state.slots[state.activeSlot] = '';
-    } else if (state.activeSlot > 0) {
-      state.activeSlot--;
-      state.slots[state.activeSlot] = '';
-    }
-    vfd.textContent = `CHANNEL 0${state.activeSlot + 1} CLEARED`;
-    renderConsole();
-    return;
-  }
-
-  if (/^\d$/.test(key)) {
-    playMechKeySound(key);
-    state.slots[state.activeSlot] = key;
-
-    const filledCount = state.slots.filter((s) => s !== '').length;
-    vfd.textContent = `CH-0${state.activeSlot + 1} SET TO [${key}] // (${filledCount}/${maxSlots} ENTERED)`;
-
-    if (state.activeSlot < maxSlots - 1) {
-      state.activeSlot++;
-    }
-    renderConsole();
-  }
-}
-
-async function verifyOverrideSequence() {
-  if (state.unlocked) return;
-
-  const maxSlots = state.slots.length;
-  const vfd = document.getElementById('vfdReadout');
-  const lockModule = document.getElementById('lockModule');
-
-  if (state.slots.some((s) => s === '')) {
-    playAlarmBuzzer();
-    vfd.textContent = `ERR // INCOMPLETE SEQUENCE: ALL ${maxSlots} CHANNELS REQUIRED`;
-    vfd.className = 'vfd-text vfd-error';
-    appendCrtLog('ERR', `OVERRIDE REJECTED — INCOMPLETE ${maxSlots}-DIGIT INPUT.`);
-    triggerConsoleShake(lockModule);
-    return;
-  }
-
-  const enteredCode = state.slots.join('');
-  let isCorrect = false;
-
-  try {
-    const res = await fetch('/api/verify', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        stationId: state.stationId,
-        slots: state.slots,
-        code: enteredCode
-      })
-    });
-    if (res.ok) {
-      const result = await res.json();
-      isCorrect = !!result.success;
-      if (result.verifiedSlots) {
-        updateGreenVerifiedBadges(result.verifiedSlots);
-      }
-    }
-  } catch (err) {
-    console.error('Verification error:', err);
-  }
-
-  if (isCorrect) {
-    playAirlockUnlockSound();
-    state.solvedStations[state.stationId] = true;
-    state.unlocked = true;
-    updateLandingPageLabels();
-    appendCrtLog('AUTH', `SEQUENCE VERIFIED. ACCESS GRANTED!`, true);
-    renderConsole();
-    if (window.G11CCTV && typeof window.G11CCTV.onStationSolved === 'function') {
-      window.G11CCTV.onStationSolved(state.stationId, true);
-    }
-  } else {
-    playAlarmBuzzer();
-    const enteredFormatted = state.slots.join('-');
-    vfd.textContent = `ACCESS DENIED // SEQUENCE [${enteredFormatted}] INVALID`;
-    vfd.className = 'vfd-text vfd-error';
-    appendCrtLog('ALRM', `INVALID CODE [${enteredFormatted}] — SECURITY LOCKOUT.`);
-    triggerConsoleShake(lockModule);
-
-    setTimeout(() => {
-      state.slots = Array(maxSlots).fill('');
-      state.activeSlot = 0;
-      renderConsole();
-    }, 950);
-  }
-}
-
 function resetAirlockSystem(returnToLanding = true) {
   playControlClick();
-  const maxSlots = state.slots.length;
   state.unlocked = false;
-  state.slots = Array(maxSlots).fill('');
-  state.activeSlot = 0;
-
-  if (getCurrentStationConfig().type === 'circuit-lab') {
-    resetCircuitLab();
-  } else {
-    const vfd = document.getElementById('vfdReadout');
-    vfd.textContent = 'AWAITING OVERRIDE SEQUENCE...';
-    vfd.className = 'vfd-text';
-  }
-
+  resetCircuitLab();
   renderConsole();
   if (window.G11CCTV && typeof window.G11CCTV.onStationSolved === 'function') {
-    window.G11CCTV.onStationSolved(state.stationId, false);
+    window.G11CCTV.onStationSolved(3, false);
   }
   if (returnToLanding) {
     showLandingScreen();
@@ -1184,11 +836,10 @@ document.addEventListener('DOMContentLoaded', () => {
     window.G11CCTV.onStationChange(state.stationId, !!(state.solvedStations && state.solvedStations[state.stationId]));
   }
 
-  // Landing Page -> 5 Challenge Boxes Click Listeners
-  document.querySelectorAll('.challenge-box[data-launch-station]').forEach((box) => {
+  // Landing Page -> Station 03 Box Click Listener
+  document.querySelectorAll('.challenge-box[data-launch-station="3"]').forEach((box) => {
     box.addEventListener('click', () => {
-      const targetSt = parseInt(box.dataset.launchStation, 10);
-      assignDeviceToStation(targetSt);
+      assignDeviceToStation(3);
       enterBunkerTerminal();
     });
   });
@@ -1197,17 +848,6 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('backToLandingBtn').addEventListener('click', () => {
     playControlClick();
     showLandingScreen();
-  });
-
-  // Listen for URL hash changes (#station-1 .. #station-5)
-  window.addEventListener('hashchange', () => {
-    const hashMatch = window.location.hash.match(/station-(\d)/i);
-    if (hashMatch) {
-      const n = parseInt(hashMatch[1], 10);
-      if (n >= 1 && n <= 5 && n !== state.stationId) {
-        assignDeviceToStation(n);
-      }
-    }
   });
 
   // ==================== RESTRICTED OPERATOR AUTH TRIGGERS ====================
@@ -1330,25 +970,8 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('testCircuitBreakerBtn').addEventListener('click', testCircuitBreaker);
   document.getElementById('resetCircuitBtn').addEventListener('click', resetCircuitLab);
 
-  // Mechanical Keypad Clicks
-  document.querySelectorAll('#mechKeypad .mech-key').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      handleInputKey(btn.dataset.key);
-    });
-  });
-
-  // Engage Override Actuator
-  document.getElementById('engageOverrideBtn').addEventListener('click', verifyOverrideSequence);
-
   // Full-Screen Green Reset Button (Returns to Landing Page for next team)
   document.getElementById('greenResetBtn').addEventListener('click', () => resetAirlockSystem(true));
-
-  // Reset Scratchpad Log
-  document.getElementById('clearNotesBtn').addEventListener('click', () => {
-    playControlClick();
-    document.querySelectorAll('.sym-note-input').forEach((inp) => (inp.value = ''));
-    appendCrtLog('LOG', 'FIELD SYMBOL NOTES CLEARED.');
-  });
 
   // Audio Rocker Switch
   const sfxBtn = document.getElementById('sfxSwitchBtn');
@@ -1391,31 +1014,16 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Save Station Settings to Protected Backend
+  // Save Station 03 Settings to Protected Backend
   document.getElementById('saveBackendConfigBtn').addEventListener('click', async () => {
     if (!operatorPasscodeSession) return;
-    const stId = state.stationId;
     const payload = {
       passcode: operatorPasscodeSession,
-      stationId: stId,
+      stationId: 3,
+      title: document.getElementById('cfgStationTitle')?.value.trim() || '',
       victoryTitle: document.getElementById('cfgVictoryTitle').value.trim(),
-      victorySubtitle: document.getElementById('cfgVictorySubtitle').value.trim(),
-      showScratchpad: document.getElementById('cfgShowScratchpad').checked
+      victorySubtitle: document.getElementById('cfgVictorySubtitle').value.trim()
     };
-
-    if (stId === 1) {
-      payload.symbolValues = {
-        radiation: parseInt(document.getElementById('cfg-sym-radiation').value, 10),
-        gear: parseInt(document.getElementById('cfg-sym-gear').value, 10),
-        triangle: parseInt(document.getElementById('cfg-sym-triangle').value, 10),
-        biohazard: parseInt(document.getElementById('cfg-sym-biohazard').value, 10),
-        snowflake: parseInt(document.getElementById('cfg-sym-snowflake').value, 10)
-      };
-    } else if (stId !== 3) {
-      payload.title = document.getElementById('cfgStationTitle').value.trim();
-      payload.code = document.getElementById('cfgStationCode').value.trim();
-      payload.clueFormula = document.getElementById('cfgStationClue').value.trim();
-    }
 
     try {
       const res = await fetch('/api/admin', {
@@ -1426,10 +1034,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (res.ok) {
         adminData = await res.json();
         await fetchPublicConfig();
-        assignDeviceToStation(stId);
+        assignDeviceToStation(3);
         playAirlockUnlockSound();
         const fb = document.getElementById('backendSaveFeedback');
-        fb.textContent = `✅ Station 0${stId} settings saved!`;
+        fb.textContent = '✅ Station 03 settings saved!';
         setTimeout(() => (fb.textContent = ''), 4000);
       }
     } catch (err) {
@@ -1449,10 +1057,10 @@ document.addEventListener('DOMContentLoaded', () => {
       if (res.ok) {
         adminData = await res.json();
         await fetchPublicConfig();
-        assignDeviceToStation(state.stationId);
+        assignDeviceToStation(3);
         playControlClick();
         const fb = document.getElementById('backendSaveFeedback');
-        fb.textContent = '✅ Restored all 5 stations to factory defaults.';
+        fb.textContent = '✅ Restored Station 03 to factory defaults.';
         setTimeout(() => (fb.textContent = ''), 4000);
       }
     } catch (err) {
@@ -1524,35 +1132,10 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    if (getCurrentStationConfig().type === 'circuit-lab') {
-      if (e.key === 'Enter' && state.circuit.phase === 2) {
-        testCircuitBreaker();
-      } else if (e.key === 'Escape') {
-        resetCircuitLab();
-      }
-      return;
-    }
-
-    const maxSlots = state.slots.length;
-    if (e.key >= '0' && e.key <= '9') {
-      animateKeycapPress(e.key);
-      handleInputKey(e.key);
-    } else if (e.key === 'Backspace') {
-      animateKeycapPress('DEL');
-      handleInputKey('DEL');
+    if (e.key === 'Enter' && state.circuit.phase === 2) {
+      testCircuitBreaker();
     } else if (e.key === 'Escape') {
-      animateKeycapPress('CLR');
-      handleInputKey('CLR');
-    } else if (e.key === 'Enter') {
-      verifyOverrideSequence();
-    } else if (e.key === 'ArrowLeft' && state.activeSlot > 0) {
-      playControlClick();
-      state.activeSlot--;
-      renderConsole();
-    } else if (e.key === 'ArrowRight' && state.activeSlot < maxSlots - 1) {
-      playControlClick();
-      state.activeSlot++;
-      renderConsole();
+      resetCircuitLab();
     }
   });
 
@@ -1561,10 +1144,3 @@ document.addEventListener('DOMContentLoaded', () => {
     openBackendAuthPrompt();
   }
 });
-
-function animateKeycapPress(keyVal) {
-  const btn = document.querySelector(`#mechKeypad .mech-key[data-key="${keyVal}"]`);
-  if (!btn) return;
-  btn.classList.add('pressed');
-  setTimeout(() => btn.classList.remove('pressed'), 120);
-}
