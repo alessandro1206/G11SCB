@@ -61,6 +61,7 @@ let state = {
     bulbInstalled: false,
     selectedMaterialId: null,
     lastTestedMaterial: null,
+    testedMaterials: {},
     energized: false
   }
 };
@@ -96,6 +97,10 @@ function updateLandingPageLabels() {
   const isSolved = !!(state.solvedStations && state.solvedStations[3]);
   const boxEl = document.querySelector('.challenge-box[data-launch-station="3"]');
   const statusEl = document.getElementById('cbox-status-3');
+  const alertPill = document.getElementById('landingAlertPill');
+  const wireStatus = document.getElementById('landingWireStatus');
+  const sealStatus = document.getElementById('landingSealStatus');
+
   if (boxEl) {
     boxEl.classList.toggle('solved-box', isSolved);
   }
@@ -107,6 +112,18 @@ function updateLandingPageLabels() {
       statusEl.className = 'cbox-status';
       statusEl.innerHTML = '<i class="jewel-led amber"></i> LOCKED';
     }
+  }
+  if (alertPill) {
+    alertPill.textContent = isSolved ? '● SECTOR 03 UNSEALED' : '● SECTOR 03 SEALED';
+    alertPill.classList.toggle('unsealed', isSolved);
+  }
+  if (wireStatus) {
+    wireStatus.textContent = isSolved ? 'BRIDGED // ENERGIZED' : 'SEVERED // OPEN';
+    wireStatus.className = isSolved ? 'text-emerald' : 'text-crimson';
+  }
+  if (sealStatus) {
+    sealStatus.textContent = isSolved ? 'OPEN // UNSEALED' : 'LOCKED';
+    sealStatus.className = isSolved ? 'text-emerald' : 'text-crimson';
   }
 }
 
@@ -122,6 +139,7 @@ function assignDeviceToStation() {
     bulbInstalled: false,
     selectedMaterialId: null,
     lastTestedMaterial: null,
+    testedMaterials: {},
     energized: false
   };
 
@@ -359,16 +377,35 @@ function updateGreenVerifiedBadges(verifiedSlots) {
 function renderCircuitMaterialsTray(materialsList) {
   const grid = document.getElementById('circuitMaterialsGrid');
   if (!grid) return;
+  const testedMap = state.circuit.testedMaterials || {};
 
   grid.innerHTML = materialsList
-    .map(
-      (mat) => `
-      <button class="mat-test-btn ${state.circuit.selectedMaterialId === mat.id ? 'selected-mat' : ''}" data-mat="${mat.id}" type="button">
+    .map((mat) => {
+      const testedOutcome = testedMap[mat.id];
+      const isSelected = state.circuit.selectedMaterialId === mat.id;
+      const cls = [
+        'mat-test-btn',
+        isSelected ? 'selected-mat' : '',
+        testedOutcome === 'insulator' ? 'tested-insulator' : '',
+        testedOutcome === 'conductor' ? 'tested-conductor' : ''
+      ]
+        .filter(Boolean)
+        .join(' ');
+      const badge =
+        testedOutcome === 'insulator'
+          ? '<span class="mat-badge bad">✗ INSULATOR</span>'
+          : testedOutcome === 'conductor'
+            ? '<span class="mat-badge good">✓ CONDUCTOR</span>'
+            : '';
+
+      return `
+      <button class="${cls}" data-mat="${mat.id}" type="button">
         <span class="mat-icon">${mat.icon}</span>
         <span class="mat-name">${mat.name}</span>
+        ${badge}
       </button>
-    `
-    )
+    `;
+    })
     .join('');
 
   grid.querySelectorAll('.mat-test-btn').forEach((btn) => {
@@ -412,6 +449,7 @@ function renderCircuitLabState() {
   document.querySelectorAll('#scavengerChecklistGrid .scav-item').forEach((itemEl, idx) => {
     const isFound = !!foundArr[idx];
     itemEl.classList.toggle('found', isFound);
+    itemEl.setAttribute('aria-pressed', isFound ? 'true' : 'false');
     const btn = itemEl.querySelector('.scav-check-btn');
     if (btn) {
       btn.textContent = isFound ? '✅ FOUND IN ROOM' : '⬜ MARK FOUND';
@@ -421,16 +459,33 @@ function renderCircuitLabState() {
   const progCountEl = document.getElementById('scavProgressCount');
   if (progCountEl) progCountEl.textContent = `${foundCount} / 4 ITEMS FOUND`;
   const progFillEl = document.getElementById('scavProgressFill');
-  if (progFillEl) progFillEl.style.width = `${(foundCount / 4) * 100}%`;
+  if (progFillEl) {
+    progFillEl.style.width = `${(foundCount / 4) * 100}%`;
+    progFillEl.classList.toggle('complete', allScavFound);
+  }
 
   const proceedBtn = document.getElementById('proceedToCircuitBtn');
   const proceedLabel = document.getElementById('proceedToCircuitLabel');
   if (proceedBtn && proceedLabel) {
     proceedBtn.disabled = !allScavFound;
     proceedBtn.classList.toggle('disabled-actuator', !allScavFound);
+    proceedBtn.classList.toggle('ready-pulse', allScavFound);
     proceedLabel.textContent = allScavFound
       ? '🔓 ALL MATERIALS FOUND — CONSTRUCT CIRCUIT NOW →'
       : `🔒 FIND ALL 4 MATERIALS ABOVE TO CONSTRUCT CIRCUIT (${foundCount}/4)`;
+  }
+
+  // Update 3-step mission stepper
+  const mstep1 = document.getElementById('mstep-1');
+  const mstep2 = document.getElementById('mstep-2');
+  const mstep3 = document.getElementById('mstep-3');
+  const hardwareReady = c.batteryInstalled && c.wireInstalled && c.bulbInstalled;
+  const circuitEnergized = !!(c.energized && tested && tested.isConductor);
+
+  if (mstep1 && mstep2 && mstep3) {
+    mstep1.className = 'mstep ' + (c.phase === 1 ? 'active' : 'done');
+    mstep2.className = 'mstep ' + (c.phase === 2 ? (hardwareReady ? 'done' : 'active') : '');
+    mstep3.className = 'mstep ' + (circuitEnergized ? 'done' : (c.phase === 2 && hardwareReady ? 'active' : ''));
   }
 
   if (c.phase === 1) {
@@ -451,8 +506,8 @@ function renderCircuitLabState() {
     if (phaseHeaderCode) {
       phaseHeaderCode.textContent = 'MOD-03 // PHASE 2: SIMPLE CIRCUIT CONSTRUCTION';
     }
-    if (statusChip && !c.energized) {
-      statusChip.textContent = '⚡ CIRCUIT DE-ENERGIZED';
+    if (statusChip && !circuitEnergized) {
+      statusChip.textContent = hardwareReady ? '🔧 BRIDGE GAP & TEST' : '⚡ CIRCUIT DE-ENERGIZED';
       statusChip.className = 'security-chip locked';
     }
   }
@@ -462,6 +517,7 @@ function renderCircuitLabState() {
   const batVis = document.getElementById('nodeBatteryVisual');
   const batTag = document.getElementById('nodeBatteryTag');
   batBtn.classList.toggle('installed', c.batteryInstalled);
+  batBtn.classList.toggle('next-step-hint', !c.batteryInstalled);
   batVis.textContent = c.batteryInstalled ? '🔋 12V BUNKER CELL MOUNTED' : '🔋 CLICK TO MOUNT 12V BATTERY';
   batTag.textContent = c.batteryInstalled ? '12.0 V READY' : 'EMPTY SOCKET';
 
@@ -470,6 +526,7 @@ function renderCircuitLabState() {
   const wireVis = document.getElementById('nodeWireVisual');
   const wireTag = document.getElementById('nodeWireTag');
   wireBtn.classList.toggle('installed', c.wireInstalled);
+  wireBtn.classList.toggle('next-step-hint', c.batteryInstalled && !c.wireInstalled);
   wireVis.textContent = c.wireInstalled ? '⚡ COPPER BUS WIRE CONNECTED' : '➕ CLICK TO CONNECT COPPER WIRE';
   wireTag.textContent = c.wireInstalled ? 'CONNECTED' : 'DISCONNECTED';
 
@@ -478,12 +535,18 @@ function renderCircuitLabState() {
   const bulbVis = document.getElementById('nodeBulbVisual');
   const bulbTag = document.getElementById('nodeBulbTag');
   bulbBtn.classList.toggle('installed', c.bulbInstalled);
+  bulbBtn.classList.toggle('next-step-hint', c.batteryInstalled && c.wireInstalled && !c.bulbInstalled);
   bulbVis.textContent = c.bulbInstalled ? '💡 TUNGSTEN BULB SCREWED IN' : '💡 CLICK TO SCREW IN LIGHT BULB';
   bulbTag.textContent = c.bulbInstalled ? 'MOUNTED' : 'UNINSTALLED';
 
   // Node 4: Clamped Material Display
   const gapBox = document.getElementById('nodeGapBox');
   const clampedDisp = document.getElementById('clampedMaterialDisplay');
+  const trayHousing = document.querySelector('.materials-tray-housing');
+  gapBox.classList.toggle('next-step-hint', hardwareReady && !chosenMat);
+  if (trayHousing) {
+    trayHousing.classList.toggle('tray-active-focus', hardwareReady && !chosenMat);
+  }
   if (chosenMat) {
     gapBox.classList.add('installed');
     clampedDisp.innerHTML = `${chosenMat.icon} <strong>${chosenMat.name}</strong> CLAMPED IN GAP`;
@@ -492,18 +555,33 @@ function renderCircuitLabState() {
     clampedDisp.textContent = '⚠️ WIRE SEVERED — SELECT A MATERIAL BELOW';
   }
 
-  // Center Bulb Dome & Traces
+  // Segmented SVG traces + Center Bulb Dome
+  const segBat = document.getElementById('traceSegBat');
+  const segWire = document.getElementById('traceSegWire');
+  const segBulb = document.getElementById('traceSegBulb');
+  const segGap = document.getElementById('traceSegGap');
+  if (segBat) segBat.classList.toggle('seg-active', c.batteryInstalled);
+  if (segWire) segWire.classList.toggle('seg-active', c.wireInstalled);
+  if (segBulb) segBulb.classList.toggle('seg-active', c.bulbInstalled);
+  if (segGap) {
+    segGap.classList.toggle('seg-clamped', !!chosenMat && !circuitEnergized);
+    segGap.classList.toggle('seg-energized', circuitEnergized);
+  }
+
   const bulbDome = document.getElementById('bulbDome');
   const beaconCap = document.getElementById('beaconCaption');
   const electronTrace = document.getElementById('electronTrace');
   const baseTrace = document.querySelector('.trace-base');
+  const crtScreen = document.getElementById('crtScreen');
 
-  const hardwareReady = c.batteryInstalled && c.wireInstalled && c.bulbInstalled;
   if (baseTrace) {
     baseTrace.classList.toggle('assembled-trace', hardwareReady);
   }
+  if (crtScreen) {
+    crtScreen.classList.toggle('energized-crt', circuitEnergized);
+  }
 
-  if (c.energized && tested && tested.isConductor) {
+  if (circuitEnergized) {
     bulbDome.className = 'bulb-dome bulb-lit';
     beaconCap.className = 'beacon-caption lit-caption';
     beaconCap.textContent = '✨ BULB IGNITED — DOOR LOCATED! ✨';
@@ -602,9 +680,12 @@ async function testCircuitBreaker() {
       };
 
       c.lastTestedMaterial = matRes;
+      c.testedMaterials = c.testedMaterials || {};
+      c.testedMaterials[matRes.id] = result.success ? 'conductor' : 'insulator';
 
       if (result.success) {
         c.energized = true;
+        renderCircuitMaterialsTray(mats);
         renderCircuitLabState();
         playAirlockUnlockSound();
 
@@ -630,6 +711,7 @@ async function testCircuitBreaker() {
         }, 1600);
       } else {
         c.energized = false;
+        renderCircuitMaterialsTray(mats);
         renderCircuitLabState();
         playAlarmBuzzer();
         vfd.className = 'vfd-text vfd-error';
@@ -653,6 +735,7 @@ function resetCircuitLab() {
     bulbInstalled: false,
     selectedMaterialId: null,
     lastTestedMaterial: null,
+    testedMaterials: {},
     energized: false
   };
   const vfd = document.getElementById('circuitVfdReadout');
@@ -836,10 +919,9 @@ document.addEventListener('DOMContentLoaded', () => {
     window.G11CCTV.onStationChange(state.stationId, !!(state.solvedStations && state.solvedStations[state.stationId]));
   }
 
-  // Landing Page -> Station 03 Box Click Listener
-  document.querySelectorAll('.challenge-box[data-launch-station="3"]').forEach((box) => {
-    box.addEventListener('click', () => {
-      assignDeviceToStation(3);
+  // Landing Page -> Launch Station 03 Lab
+  document.querySelectorAll('[data-launch-station="3"]').forEach((el) => {
+    el.addEventListener('click', () => {
       enterBunkerTerminal();
     });
   });
@@ -901,27 +983,49 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Station 03 Phase 1: Scavenger Checklist Buttons
+  // Station 03 Phase 1: Full-card Scavenger Checklist Toggles (Click + Keyboard)
   const scavNames = [
     '12V DC POWER CELL',
     'COPPER WIRE LEADS & CLIPS',
     'EMERGENCY FILAMENT BULB',
     'MYSTERY TEST MATERIALS TRAY'
   ];
-  document.querySelectorAll('[data-scav-btn]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      if (state.unlocked) return;
-      const idx = parseInt(btn.dataset.scavBtn, 10);
-      playComponentSnapSound();
-      state.circuit.scavengerFound[idx] = !state.circuit.scavengerFound[idx];
-      appendCrtLog(
-        'SCAV',
-        state.circuit.scavengerFound[idx]
-          ? `FOUND ITEM #0${idx + 1}: ${scavNames[idx]}`
-          : `UNMARKED ITEM #0${idx + 1}`
-      );
-      renderCircuitLabState();
+  const toggleScavItem = (idx) => {
+    if (state.unlocked) return;
+    playComponentSnapSound();
+    state.circuit.scavengerFound[idx] = !state.circuit.scavengerFound[idx];
+    appendCrtLog(
+      'SCAV',
+      state.circuit.scavengerFound[idx]
+        ? `FOUND ITEM #0${idx + 1}: ${scavNames[idx]}`
+        : `UNMARKED ITEM #0${idx + 1}`
+    );
+    renderCircuitLabState();
+  };
+
+  document.querySelectorAll('#scavengerChecklistGrid .scav-item').forEach((cardEl) => {
+    const idx = parseInt(cardEl.dataset.scav, 10);
+    cardEl.addEventListener('click', () => toggleScavItem(idx));
+    cardEl.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        toggleScavItem(idx);
+      }
     });
+  });
+
+  // Backend Tab 2: Copy Direct Device Link
+  document.getElementById('copyDirectLinkBtn')?.addEventListener('click', (e) => {
+    const linkText = document.getElementById('backendDirectLink')?.textContent || `${window.location.origin}/#station-3`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(linkText).catch(() => {});
+    }
+    const btn = e.currentTarget;
+    const orig = btn.textContent;
+    btn.textContent = '✅ COPIED';
+    setTimeout(() => {
+      btn.textContent = orig;
+    }, 1500);
   });
 
   document.getElementById('proceedToCircuitBtn').addEventListener('click', () => {
@@ -1132,8 +1236,12 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    if (e.key === 'Enter' && state.circuit.phase === 2) {
-      testCircuitBreaker();
+    if (e.key === 'Enter') {
+      if (state.circuit.phase === 1 && state.circuit.scavengerFound.every(Boolean)) {
+        document.getElementById('proceedToCircuitBtn')?.click();
+      } else if (state.circuit.phase === 2) {
+        testCircuitBreaker();
+      }
     } else if (e.key === 'Escape') {
       resetCircuitLab();
     }

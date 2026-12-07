@@ -44,57 +44,87 @@
         <div class="landing-status-cluster">
           <div class="mini-gauge">
             <span class="mg-label">GRID BUS</span>
-            <span class="mg-val">400V AC</span>
+            <span class="mg-val">12.0V DC</span>
           </div>
           <div class="mini-gauge">
             <span class="mg-label">OXYGEN</span>
             <span class="mg-val">20.9%</span>
           </div>
-          <span class="landing-alert-pill">● SECTOR 03 SEALED</span>
+          <span class="landing-alert-pill" id="landingAlertPill">● SECTOR 03 SEALED</span>
         </div>
       </div>
 
-      <div class="landing-instruction-strip">
-        <span class="strip-beacon"></span>
-        <p>
-          <strong>OPERATOR DIRECTIVE:</strong> Initialize Station 03 below. Complete the materials checklist, construct the simple circuit, and bridge the severed wire until the blast door unseals (<strong class="text-emerald">FULL GREEN ACCESS GRANTED</strong>).
-        </p>
-      </div>
+      <!-- HERO 2-COLUMN STATION 03 MISSION BRIEFING -->
+      <div class="landing-hero-grid" id="landingHeroGrid">
+        <!-- Left: Recessed Live Schematic Preview Card -->
+        <div class="landing-vault-visual landing-circuit-preview challenge-box ready-box" data-launch-station="3">
+          <div class="rack-screws-top" style="width:100%;">
+            <span></span><span class="rack-unit-tag">MOD-03 // SECTOR GAMMA</span><span></span>
+          </div>
 
-      <!-- HARDWARE RACK BOX FOR STATION 03 -->
-      <div class="landing-five-boxes-grid single-box-grid" id="landingBoxesGrid">
-
-        <!-- BOX 3: CHALLENGE 03 -->
-        <article class="challenge-box ready-box" data-launch-station="3">
-          <div class="rack-screws-top"><span></span><span>MOD-03 // GAMMA</span><span></span></div>
-          <div class="cbox-top">
-            <span class="cbox-num">STATION 03 // SECTOR GAMMA</span>
+          <div class="cbox-top" style="width:100%;">
+            <span class="cbox-num">STATION 03 // CIRCUIT LAB</span>
             <span class="cbox-status" id="cbox-status-3"><i class="jewel-led amber"></i> LOCKED</span>
           </div>
 
-          <div class="cbox-vfd-screen">
+          <div class="cbox-vfd-screen landing-preview-vfd" style="width:100%;">
             <div class="vfd-glare"></div>
             <div class="cbox-vfd-top">
-              <span>CONTINUITY TESTBENCH</span>
+              <span>CONTINUITY SCHEMATIC</span>
               <span>12.0V DC</span>
             </div>
-            <div class="cbox-icon-row">
-              <span class="cbox-main-icon">💡</span>
-              <div class="cbox-mini-glyphs">🔋 ➔ 🪙 ➔ 💡</div>
+            <div class="preview-loop-diagram">
+              <div class="pl-node"><span>🔋</span><small>12V CELL</small></div>
+              <div class="pl-wire">───</div>
+              <div class="pl-node"><span>⚡</span><small>COPPER</small></div>
+              <div class="pl-wire">───</div>
+              <div class="pl-node"><span>💡</span><small>BULB</small></div>
+              <div class="pl-wire broken">- ✕ -</div>
+              <div class="pl-node gap"><span>🐊</span><small>GAP</small></div>
             </div>
           </div>
 
-          <h2 class="cbox-title" id="cbox-title-3">SIMPLE CIRCUIT &amp; CONDUCTOR LAB</h2>
-          <p class="cbox-desc">
-            Complete the 4-item materials scavenger checklist, construct a simple circuit, and test materials to replace the severed wire and ignite the bulb.
-          </p>
-          <button class="cbox-launch-btn" data-launch-station="3" type="button">
-            <span class="btn-led"></span>
-            <span>INITIALIZE STATION 03</span>
-            <span class="btn-arrow">→</span>
-          </button>
-        </article>
+          <div class="vault-telemetry-readout">
+            <div><span>CHALLENGE TYPE</span><strong class="text-amber">2-PHASE CIRCUIT LAB</strong></div>
+            <div><span>CORRIDOR WIRE</span><strong class="text-crimson" id="landingWireStatus">SEVERED // OPEN</strong></div>
+            <div><span>BULKHEAD SEAL</span><strong class="text-crimson" id="landingSealStatus">LOCKED</strong></div>
+          </div>
+        </div>
 
+        <!-- Right: Mission Briefing & Launch Actuator -->
+        <div class="landing-briefing-panel">
+          <span class="landing-badge">STATION 03 // EMERGENCY POWER RESTORATION</span>
+          <h2 class="landing-main-title" id="cbox-title-3">
+            SIMPLE CIRCUIT &amp; CONDUCTOR LAB
+            <span>SECTOR GAMMA CONTAINMENT TERMINAL</span>
+          </h2>
+          <p class="landing-lore">
+            The emergency corridor light bulb is offline because a return wire has been severed. Complete the 2-phase restoration sequence below to energize the bulb and unseal the hidden bulkhead (<strong class="text-emerald">FULL GREEN ACCESS GRANTED</strong>).
+          </p>
+
+          <div class="landing-directives-box">
+            <div class="ld-item">
+              <span class="ld-num">01</span>
+              <div>
+                <strong>RECOVER 4 CIRCUIT MATERIALS</strong>
+                <p>Search Station 03 for the 12V Battery, Copper Leads, Filament Light Bulb, and Mystery Test Materials Tray.</p>
+              </div>
+            </div>
+            <div class="ld-item">
+              <span class="ld-num">02</span>
+              <div>
+                <strong>CONSTRUCT &amp; BRIDGE THE CIRCUIT</strong>
+                <p>Mount the circuit components, test materials in the alligator clip gap, and ignite the bulb with a true conductor.</p>
+              </div>
+            </div>
+          </div>
+
+          <button class="landing-enter-btn cbox-launch-btn" id="launchStation3Btn" data-launch-station="3" type="button">
+            <span class="btn-led"></span>
+            <span>INITIALIZE STATION 03 LAB</span>
+            <span class="enter-arrow">→</span>
+          </button>
+        </div>
       </div>
 
       <div class="landing-footer">
@@ -304,65 +334,83 @@
             <span class="security-chip locked" id="circuitStatusChip">📦 LOCATE MATERIALS (0/4)</span>
           </div>
 
+          <!-- 3-Step Mission Progress Stepper -->
+          <div class="mission-stepper" id="missionStepper" aria-label="Station 03 Progress">
+            <div class="mstep active" id="mstep-1">
+              <span class="mstep-num">01</span>
+              <span class="mstep-label">SCAVENGER CHECKLIST</span>
+            </div>
+            <div class="mstep-conn"></div>
+            <div class="mstep" id="mstep-2">
+              <span class="mstep-num">02</span>
+              <span class="mstep-label">BUILD CIRCUIT</span>
+            </div>
+            <div class="mstep-conn"></div>
+            <div class="mstep" id="mstep-3">
+              <span class="mstep-num">03</span>
+              <span class="mstep-label">BRIDGE &amp; IGNITE</span>
+            </div>
+          </div>
+
           <!-- ==================== PHASE 1: MATERIALS TO FIND CHECKLIST ==================== -->
           <div class="st3-phase1-container" id="st3Phase1Box">
             <div class="phase-banner">
               <span class="phase-step-pill">STEP 1 OF 2 // ROOM SCAVENGER CHECKLIST</span>
               <h3>LOCATE THESE 4 CIRCUIT ITEMS IN THE BUNKER</h3>
-              <p>Search Station 03 for the required electrical components and test materials. Lock in each item below once your team has found it to unlock the Circuit Construction Workbench:</p>
+              <p>Search Station 03 for the required electrical components and test materials. Click each card once your team finds it to unlock the Circuit Construction Workbench:</p>
             </div>
 
             <div class="scavenger-checklist-grid" id="scavengerChecklistGrid">
               <!-- Item 1 -->
-              <div class="scav-item" data-scav="0">
+              <div class="scav-item" data-scav="0" role="button" tabindex="0" aria-pressed="false">
                 <div class="scav-icon">🔋</div>
                 <div class="scav-details">
                   <span class="scav-tag">COMPONENT #01 // POWER SOURCE</span>
                   <h4>12V DC Power Cell (Battery)</h4>
                   <p>Provides electrical potential (voltage) to drive electrons around the circuit loop.</p>
                 </div>
-                <button class="scav-check-btn" data-scav-btn="0" type="button">
+                <span class="scav-check-btn" data-scav-btn="0" aria-hidden="true">
                   ⬜ MARK FOUND
-                </button>
+                </span>
               </div>
 
               <!-- Item 2 -->
-              <div class="scav-item" data-scav="1">
+              <div class="scav-item" data-scav="1" role="button" tabindex="0" aria-pressed="false">
                 <div class="scav-icon">⚡</div>
                 <div class="scav-details">
                   <span class="scav-tag">COMPONENT #02 // CONDUCTIVE PATH</span>
                   <h4>Copper Wire Leads &amp; Alligator Clips</h4>
                   <p>Connects the battery terminals to the bulb socket (one return wire is severed!).</p>
                 </div>
-                <button class="scav-check-btn" data-scav-btn="1" type="button">
+                <span class="scav-check-btn" data-scav-btn="1" aria-hidden="true">
                   ⬜ MARK FOUND
-                </button>
+                </span>
               </div>
 
               <!-- Item 3 -->
-              <div class="scav-item" data-scav="2">
+              <div class="scav-item" data-scav="2" role="button" tabindex="0" aria-pressed="false">
                 <div class="scav-icon">💡</div>
                 <div class="scav-details">
                   <span class="scav-tag">COMPONENT #03 // ELECTRICAL LOAD</span>
                   <h4>Emergency Filament Light Bulb</h4>
                   <p>Illuminates the dark bunker corridor to reveal the hidden door when current flows.</p>
                 </div>
-                <button class="scav-check-btn" data-scav-btn="2" type="button">
+                <span class="scav-check-btn" data-scav-btn="2" aria-hidden="true">
                   ⬜ MARK FOUND
-                </button>
+                </span>
               </div>
 
               <!-- Item 4 -->
-              <div class="scav-item" data-scav="3">
+              <div class="scav-item" data-scav="3" role="button" tabindex="0" aria-pressed="false">
                 <div class="scav-icon">🧰</div>
                 <div class="scav-details">
                   <span class="scav-tag">COMPONENT #04 // WIRE REPLACEMENT SAMPLES</span>
                   <h4>Mystery Test Materials Tray (Metals vs. Non-Metals)</h4>
                   <p>Assorted bunker objects (Copper, Iron Nail, Foil, Key, Wood, Rubber, Plastic, Glass) to test which material can replace the broken wire.</p>
                 </div>
-                <button class="scav-check-btn" data-scav-btn="3" type="button">
+                <span class="scav-check-btn" data-scav-btn="3" aria-hidden="true">
                   ⬜ MARK FOUND
-                </button>
+                </span>
               </div>
             </div>
 
@@ -398,7 +446,17 @@
 
               <div class="circuit-schematic-stage" id="circuitStage">
                 <svg class="circuit-traces-svg" viewBox="0 0 600 260" preserveAspectRatio="none">
+                  <!-- Base unpowered tracks -->
                   <rect x="70" y="38" width="460" height="184" rx="18" class="trace-base" />
+                  <!-- Segment 1: Battery side (bottom-left -> top-left) -->
+                  <path d="M 190 222 L 88 222 Q 70 222 70 204 L 70 56 Q 70 38 88 38 L 160 38" class="trace-seg" id="traceSegBat" />
+                  <!-- Segment 2: Top copper lead -->
+                  <path d="M 160 38 L 440 38" class="trace-seg" id="traceSegWire" />
+                  <!-- Segment 3: Bulb load side (top-right -> bottom-right) -->
+                  <path d="M 440 38 L 512 38 Q 530 38 530 56 L 530 204 Q 530 222 512 222 L 410 222" class="trace-seg" id="traceSegBulb" />
+                  <!-- Segment 4: Alligator clip gap bridge (bottom center) -->
+                  <path d="M 190 222 L 410 222" class="trace-seg trace-gap" id="traceSegGap" />
+                  <!-- Animated Electron Flow -->
                   <rect x="70" y="38" width="460" height="184" rx="18" class="trace-electrons" id="electronTrace" />
                 </svg>
 
@@ -523,7 +581,7 @@
       <div class="backend-modal-header">
         <div>
           <span class="backend-tag">G11-SCB // AUTHENTICATED OPERATOR PORTAL</span>
-          <h2>DEVICE CHALLENGE ASSIGNER, CLUES, MATERIALS &amp; SETTINGS</h2>
+          <h2>STATION 03 OPERATOR PORTAL // CLUES, MATERIALS, SETTINGS &amp; CCTV</h2>
         </div>
         <div style="display:flex; gap:0.5rem;">
           <button class="backend-close-btn" id="lockBackendBtn" type="button">🔒 LOCK &amp; LOGOUT</button>
@@ -551,7 +609,7 @@
           📦 2. REQUIRED MATERIALS &amp; ANSWER KEY
         </button>
         <button class="btab-btn" data-btab="tab-settings" type="button">
-          🎛️ 3. CONFIGURE THIS STATION
+          🎛️ 3. CONFIGURE STATION 03
         </button>
         <button class="btab-btn" data-btab="tab-cctv" type="button">
           📹 4. CCTV SURVEILLANCE (<span id="cctvOnlineCountBadge">0/5</span>)
@@ -560,11 +618,11 @@
 
       <div class="backend-modal-body">
 
-        <!-- TAB 1: PRINTABLE CLUES FOR SELECTED STATION -->
+        <!-- TAB 1: PRINTABLE CLUES FOR STATION 03 -->
         <div class="btab-panel active" id="tab-clues">
           <div class="btab-top-bar">
             <p id="cluesTabIntro">
-              Printable room clue cards for the currently selected station. Print them out and hide them around this station's area.
+              Printable field manual clue cards for Station 03. Print them out and hide them around the room.
             </p>
             <button class="backend-action-btn primary" onclick="window.print()" type="button">
               🖨️ PRINT CLUE CARDS
@@ -576,7 +634,7 @@
           </div>
         </div>
 
-        <!-- TAB 2: REQUIRED MATERIALS & MASTER ANSWER KEY FOR SELECTED STATION -->
+        <!-- TAB 2: REQUIRED MATERIALS & MASTER ANSWER KEY FOR STATION 03 -->
         <div class="btab-panel" id="tab-materials">
           <div class="answer-key-banner">
             <div class="ak-block">
@@ -585,7 +643,10 @@
             </div>
             <div class="ak-block">
               <span class="ak-label">DIRECT DEVICE LINK</span>
-              <div class="ak-symbols" id="backendDirectLink">/#station-3</div>
+              <div class="ak-link-row">
+                <div class="ak-symbols" id="backendDirectLink">/#station-3</div>
+                <button class="recessed-mini-btn" id="copyDirectLinkBtn" type="button">📋 COPY</button>
+              </div>
             </div>
             <div class="ak-block">
               <span class="ak-label">STATION SESSION STATS</span>
